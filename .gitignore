@@ -2,3 +2,7 @@ node_modules/
 logs/
 *.bak
 *.tmp
+
+# Runtime state. The server seeds profiles/profile.json from data/list.json on
+# first run, so a fresh clone starts clean rather than inheriting a save.
+profiles/
