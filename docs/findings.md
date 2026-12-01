@@ -530,24 +530,56 @@ Serving `"data":{"Templates":[]}` is the fix. The tabs are built after the
 controller, which is why `Tab.OnPointerClick` and `TraderScreensGroup.Close`
 then threw on every click — those 20 are fallout, not separate bugs.
 
-## The notifier channel must not be compressed
+## The notifier channel, recovered by bisection
 
-Every other response is deflated, and the client inflates before parsing. The
-notifier is the exception — its pump hands the body straight to the JSON
-parser, so our deflated payload arrived as the raw zlib header:
+Two things were wrong with it, and the second took nine launches to pin down.
+
+**It must not be compressed.** The notifier is the one channel whose pump
+parses the body directly instead of inflating it, so a deflated payload
+arrives as its own zlib header:
 
 ```
-notification manager received message: x\x9cVJ-*R\xb2\xd1\xb9...
+notification manager received message: x...
 notification parse exception: : Illegal JSON sequence
+```
+
+**An empty object is not enough either.** Sending `{}` got past that and into
+a different failure:
+
+```
+notification manager received message: {}
+notification parse exception: System.Collections.Generic.KeyNotFoundException
+  at Dictionary`2[System.String,System.String].get_Item (System.String key)
 notification parse error reached
 ```
 
-`x\x9c` is the zlib magic. `send()` now takes a `plain` flag and
-`/push/notifier/get/*` uses it. The notification DTO could not be
-recovered — the type names and those log strings are all encrypted — so rather
-than guess an event shape, the route holds the long poll open for 15 s and
-answers `{}`: valid JSON that sets no field.
+`Dictionary<string, string>` says the message is a flat map of strings - no
+numbers, no nesting - and `get_Item` says a required key was indexed. The type
+names are encrypted, so the keys were found the empirical way: send sixteen
+plausible keys at once, confirm the exception disappears, then bisect by
+launching the game and reading the log. Nine launches, and the answer is two
+fields:
 
+```json
+{"type": "ping", "EventId": "ping"}
+```
+
+`type` is required on its own - every set without it threw, including sets
+carrying `Type`, `eventId` and `notificationType`. `EventId` is the second,
+and it is not decoration: the client sends it straight back as the cursor of
+the next long poll.
+
+```
+long polling request started: .../push/notifier/get/<session>?last_id=ping
+```
+
+The first poll of a session uses `last_id=default_id`, which is the value to
+answer from if this ever carries real events. Holding the id steady is the
+honest answer to "nothing new".
+
+Pairs that look right but are not: `{type, eventId}` throws, and so does
+`{EventId, Event, event}` without `type`. The capital `EventId` beside the
+lowercase `type` is not a typo - it is what the client asks for.
 ## Notes
 
 `{"Action":"AddNote","note":{"Time":1796154115,"Text":"..."}}`, captured from

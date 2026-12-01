@@ -44,6 +44,24 @@ function now(): number {
  * response in code and named every trader after its own placeholder id
  * ("ItemTrader_4"), which is why the game showed six identical strangers.
  */
+/**
+ * What the notifier answers with when nothing has happened.
+ *
+ * The pump reads the message into a Dictionary<string, string> and indexes
+ * two keys, so every value must be a plain string and both fields must be
+ * present or it throws before dispatching anything. Recovered by bisection
+ * against the running game, since the type names are encrypted: sixteen
+ * candidate keys narrowed to these two over nine launches.
+ *
+ *   type      required; its absence alone throws
+ *   EventId   required, and comes straight back as the next poll's cursor:
+ *             long polling request started: .../notifier/get/<session>?last_id=ping
+ *
+ * The first poll of a session uses last_id=default_id. Holding the id steady
+ * is the honest answer to "nothing new"; a real event would advance it.
+ */
+const NOTIFIER_PING = JSON.stringify({ type: 'ping', EventId: 'ping' });
+
 function trader(id: string) {
 	const list = data.json<Envelope<Array<Record<string, unknown>>>>('traderList.json').data;
 	const found = list.find((t) => t._id === id);
@@ -338,12 +356,12 @@ const patterns: Route[] = [
 	 * payload shows up as the zlib header:
 	 *   notification manager received message: x\x9c\x8b...
 	 *   notification parse exception: : Illegal JSON sequence
-	 * The notification DTO could not be recovered (the type names and the log
-	 * strings are both encrypted), so this holds the request open and then
-	 * answers with an empty object: valid JSON that sets no field, rather
-	 * than a guessed event the client might act on.
+	 *
+	 * An empty object is valid JSON but still not enough - it throws on a
+	 * missing key before anything is dispatched. The two fields it wants are
+	 * on NOTIFIER_PING above, along with how they were found.
 	 */
-	{ re: /^\/push\/notifier\/get\//, handler: () => ({ plain: '{}', holdMs: 15000 }) },
+	{ re: /^\/push\/notifier\/get\//, handler: () => ({ plain: NOTIFIER_PING, holdMs: 15000 }) },
 
 	// Avatars and banners used to come from BSG's CDN; that host is long gone.
 	// The client sometimes builds these with a doubled slash, e.g.
