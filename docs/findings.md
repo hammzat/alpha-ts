@@ -962,3 +962,35 @@ assemblies. Guessing at the shape is the exact failure mode that has bitten
 this project four times already: a field the client enumerates arrives as
 null and the raid dies on the first frame. Raids work now, so this stays a
 known gap rather than an experiment.
+
+## An item in an occupied cell is silently not there
+
+Writing the starting money into the stash by hand went wrong in a way worth
+recording, because the game gives almost no sign of it.
+
+The cells in use were worked out from each item's top-left corner alone. A
+rifle is 1x5, so four of the five rouble stacks landed underneath one, and the
+client's answer was a line in its own log:
+
+```
+Could not add item item 5449016a4bdc2d6f028b456f (id: alphats000money0001)
+to container grid hideout in item 566abbc34bdc2d...
+```
+
+Nothing in the UI says so. The stash simply renders without them, the player
+starts with 50 000 instead of 250 000, and a pistol that had been sitting
+there is displaced for good measure. An item in an occupied cell is not an
+error - it is an item that is not there.
+
+Two things came out of it. `stashGrid()` now takes an inventory instead of
+always reading the live profile, so a tool can lay items out in the seed as
+well, and it already knows about width, height, rotation and the attachments
+that make a weapon wider. `tools/seed-money.ts` uses it, and
+`tools/check-stash.ts` verifies afterwards that nothing overlaps and nothing
+runs off the edge - it runs as part of `npm test`.
+
+There is a second trap behind the first. The server keeps the profile in
+memory and writes it out as it goes, so editing `profiles/profile.json` while
+it is running changes nothing: the next save puts the old contents back. The
+first fix looked like it had failed for the same reason the original bug was
+hard to see. **Stop the server before touching a profile on disk.**

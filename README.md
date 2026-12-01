@@ -101,6 +101,8 @@ npm run launch          # запустить клиент
 | `stop.bat` | остановить сервер без окна |
 | `npm test` | 36 проверок по живому серверу (сервер должен быть запущен) |
 | `npm run reset` | сбросить профиль в исходное состояние |
+| `npm run check-stash` | нет ли в тайнике наложений и вылетов за край |
+| `npm run seed-money` | заново разложить стартовые деньги (сервер должен быть выключен) |
 | `npm run check-locale` | сверить лог игры со строками, которые отдаёт сервер |
 | `npm run check-bundles` | сверить предметы с бандлами; `-- --fix-names` чинит имена файлов |
 | `npm run typecheck` | `tsc` (нужен `npm install`, для игры — нет) |
@@ -121,12 +123,16 @@ data/                  игровые данные (предметы, торго
 data/menu_locale.json  строки интерфейса: клиент ищет их по самому тексту
 profiles/profile.json  сохранение; удалить = начать заново
 tools/                 setup-client, launch-client, smoke-test, check-bundles,
-                       check-locale
+                       check-locale, check-stash, seed-money
 docs/findings.md       результаты реверс-инжиниринга
 logs/                  alpha-ts.log, unhandled.log, profile-save.log
 ```
 
 `data/` остаётся эталоном: игра пишет только в `profiles/`.
+
+**Профиль живёт в памяти сервера.** Правка `profiles/profile.json` на
+работающем сервере бесполезна — следующее сохранение вернёт старое
+содержимое. Сначала остановите сервер.
 
 `src/types.ts` — не украшение: в нём лежит восстановленный контракт, и поля,
 которые клиент перебирает (`waves`, `SpawnAreas`, `Loot`, `points`…), помечены

@@ -5,15 +5,7 @@ import * as data from './data.ts';
 import * as log from './log.ts';
 import * as store from './profile.ts';
 import * as economy from './economy.ts';
-import type {
-	ActionBody,
-	ActionHandler,
-	Envelope,
-	InventoryItem,
-	ItemLocation,
-	MovingResult,
-	Note
-} from './types.ts';
+import type { ActionBody, ActionHandler, Envelope, Inventory, InventoryItem, ItemLocation, MovingResult, Note } from './types.ts';
 
 export function genId(): string {
 	return crypto.randomBytes(12).toString('hex');
@@ -80,8 +72,12 @@ export function sizeOf(tpl: string, id: string, items: InventoryItem[]): Size | 
 }
 
 /** Occupancy map of the stash: 1 = taken. */
-export function stashGrid(): number[][] {
-	const inv = store.inventory();
+/**
+ * Which cells of the stash are taken. Takes an inventory so a tool can lay
+ * items out in a profile that is not the live one - the seed in
+ * data/list.json, for instance.
+ */
+export function stashGrid(inv: Inventory = store.inventory()): number[][] {
 	const width = cfg.stash.width;
 	const height = cfg.stash.height;
 	const grid: number[][] = Array.from({ length: height }, () => new Array<number>(width).fill(0));

@@ -544,69 +544,69 @@
             }
           },
           {
-            "_id": "alphats000money0000",
+            "_id": "7f1dab167385403515a6f17c",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 7,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          },
+          {
+            "_id": "9d739f307b8e896a40bd4768",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 8,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          },
+          {
+            "_id": "d405f648f8ed93f1980be4c3",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 9,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          },
+          {
+            "_id": "7597c230bb842c5b87db50c7",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 0,
+              "y": 1,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          },
+          {
+            "_id": "15f217d081ff4c0a96eaef36",
             "_tpl": "5449016a4bdc2d6f028b456f",
             "parentId": "hideout",
             "slotId": "hideout",
             "location": {
               "x": 1,
-              "y": 0,
-              "r": 0
-            },
-            "upd": {
-              "StackObjectsCount": 50000
-            }
-          },
-          {
-            "_id": "alphats000money0001",
-            "_tpl": "5449016a4bdc2d6f028b456f",
-            "parentId": "hideout",
-            "slotId": "hideout",
-            "location": {
-              "x": 2,
-              "y": 0,
-              "r": 0
-            },
-            "upd": {
-              "StackObjectsCount": 50000
-            }
-          },
-          {
-            "_id": "alphats000money0002",
-            "_tpl": "5449016a4bdc2d6f028b456f",
-            "parentId": "hideout",
-            "slotId": "hideout",
-            "location": {
-              "x": 3,
-              "y": 0,
-              "r": 0
-            },
-            "upd": {
-              "StackObjectsCount": 50000
-            }
-          },
-          {
-            "_id": "alphats000money0003",
-            "_tpl": "5449016a4bdc2d6f028b456f",
-            "parentId": "hideout",
-            "slotId": "hideout",
-            "location": {
-              "x": 4,
-              "y": 0,
-              "r": 0
-            },
-            "upd": {
-              "StackObjectsCount": 50000
-            }
-          },
-          {
-            "_id": "alphats000money0004",
-            "_tpl": "5449016a4bdc2d6f028b456f",
-            "parentId": "hideout",
-            "slotId": "hideout",
-            "location": {
-              "x": 6,
-              "y": 0,
+              "y": 1,
               "r": 0
             },
             "upd": {

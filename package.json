@@ -10,12 +10,14 @@
   "scripts": {
     "start": "node server.ts",
     "reset": "node server.ts --reset-profile",
-    "test": "node tools/smoke-test.ts",
+    "test": "node tools/smoke-test.ts && node tools/check-stash.ts",
     "setup-client": "node tools/setup-client.ts",
     "launch": "node tools/launch-client.ts",
     "check-bundles": "node tools/check-bundles.ts",
     "typecheck": "tsc",
-    "check-locale": "node tools/check-locale.ts"
+    "check-locale": "node tools/check-locale.ts",
+    "check-stash": "node tools/check-stash.ts",
+    "seed-money": "node tools/seed-money.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
