@@ -1,0 +1,13 @@
+{
+  "name": "alpha-ts",
+  "version": "0.1.0",
+  "description": "Alpha Tarkov Server - backend emulator for Escape From Tarkov Alpha 0.1.0.1191",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node server.js --reset-profile",
+    "test": "node tools/smoke-test.js"
+  },
+  "dependencies": {},
+  "license": "CC-BY-NC-SA-3.0"
+}

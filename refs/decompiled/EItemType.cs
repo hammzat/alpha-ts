@@ -1,0 +1,23 @@
+public enum EItemType
+{
+	None,
+	Ammo,
+	Barter,
+	Container,
+	Food,
+	Backpack,
+	Goggles,
+	Rig,
+	Armor,
+	Equipment,
+	Grenade,
+	Info,
+	Keys,
+	Knife,
+	Magazine,
+	Meds,
+	Mod,
+	Special,
+	Weapon,
+	All
+}

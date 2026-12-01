@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <AssemblyName>EFT_Launcher</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>True</UseWPF>
+    <TargetFramework>net45</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="resources\lang.ru-ru.xaml" />
+    <None Remove="resources\menu.png" />
+    <None Remove="resources\checkbox.png" />
+    <None Remove="resources\jovanny-20lemonad-20--20bender-bold.otf" />
+    <None Remove="resources\eft_launcher_login.png" />
+    <None Remove="resources\textarea.png" />
+    <None Remove="resources\checkbox_checked.png" />
+    <None Remove="resources\jovanny-20lemonad-20--20bender.otf" />
+    <None Remove="resources\progress_bar_background.png" />
+    <None Remove="mainwindow.baml" />
+    <None Remove="resources\options.png" />
+    <None Remove="resources\exit.png" />
+    <None Remove="resources\lang.xaml" />
+    <None Remove="app.baml" />
+    <None Remove="resources\eft_icon.ico" />
+    <None Remove="EFT_Launcher.App.config" />
+    <None Remove="EFT_Launcher.Service_References.zlib.net.dll" />
+    <None Remove="EFT_Launcher.Service_References.DiffCommon.dll" />
+    <None Remove="EFT_Launcher.Service_References.ICSharpCode.SharpZipLib.dll" />
+    <None Remove="EFT_Launcher.Service_References.NLog.dll" />
+    <EmbeddedResource Include="resources\lang.ru-ru.xaml" LogicalName="resources/lang.ru-ru.xaml" />
+    <EmbeddedResource Include="resources\menu.png" LogicalName="resources/menu.png" />
+    <EmbeddedResource Include="resources\checkbox.png" LogicalName="resources/checkbox.png" />
+    <EmbeddedResource Include="resources\jovanny-20lemonad-20--20bender-bold.otf" LogicalName="resources/jovanny%20lemonad%20-%20bender-bold.otf" />
+    <EmbeddedResource Include="resources\eft_launcher_login.png" LogicalName="resources/eft_launcher_login.png" />
+    <EmbeddedResource Include="resources\textarea.png" LogicalName="resources/textarea.png" />
+    <EmbeddedResource Include="resources\checkbox_checked.png" LogicalName="resources/checkbox_checked.png" />
+    <EmbeddedResource Include="resources\jovanny-20lemonad-20--20bender.otf" LogicalName="resources/jovanny%20lemonad%20-%20bender.otf" />
+    <EmbeddedResource Include="resources\progress_bar_background.png" LogicalName="resources/progress_bar_background.png" />
+    <EmbeddedResource Include="mainwindow.baml" LogicalName="mainwindow.baml" />
+    <EmbeddedResource Include="resources\options.png" LogicalName="resources/options.png" />
+    <EmbeddedResource Include="resources\exit.png" LogicalName="resources/exit.png" />
+    <EmbeddedResource Include="resources\lang.xaml" LogicalName="resources/lang.xaml" />
+    <EmbeddedResource Include="app.baml" LogicalName="app.baml" />
+    <EmbeddedResource Include="resources\eft_icon.ico" LogicalName="resources/eft_icon.ico" />
+    <EmbeddedResource Include="EFT_Launcher.App.config" LogicalName="EFT_Launcher.App.config" />
+    <EmbeddedResource Include="EFT_Launcher.Service_References.zlib.net.dll" LogicalName="EFT_Launcher.Service_References.zlib.net.dll" />
+    <EmbeddedResource Include="EFT_Launcher.Service_References.DiffCommon.dll" LogicalName="EFT_Launcher.Service_References.DiffCommon.dll" />
+    <EmbeddedResource Include="EFT_Launcher.Service_References.ICSharpCode.SharpZipLib.dll" LogicalName="EFT_Launcher.Service_References.ICSharpCode.SharpZipLib.dll" />
+    <EmbeddedResource Include="EFT_Launcher.Service_References.NLog.dll" LogicalName="EFT_Launcher.Service_References.NLog.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="DiffCommon" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="NLog" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="zlib.net" />
+  </ItemGroup>
+</Project>

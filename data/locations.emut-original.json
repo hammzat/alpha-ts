@@ -1,0 +1,103 @@
+{
+  "err": 0,
+  "errmsg": "",
+  "data": {
+    "locations": {
+      "56c591b3d2720be0288b456d": {
+        "Enabled": false,
+        "Locked": false,
+        "Name": "Tarkov Streets",
+        "Description": "City of Tarkov, where we don't play soft, them guns get popped off. You know how it's going down. In the city of Tarkov, where we don't play soft, them guns get popped off.",
+        "Scene": {
+          "path": "maps/develop.bundle",
+          "rcid": "develop"
+        },
+        "Area": 0,
+        "RequiredPlayerLevel": 0,
+        "surv_gather_minutes": 0,
+        "surv_min": 0,
+        "surv_max": 0,
+        "sav_gather_minutes": 0,
+        "exit_count": 0,
+        "exit_access_time": 0,
+        "exit_time": 0,
+        "Preview": {
+          "path": "",
+          "rcid": ""
+        },
+        "IconX": 473,
+        "IconY": 720,
+        "Banners": [
+          {
+            "enable": true,
+            "banner": {
+              "name": "- ",
+              "description": "   ",
+              "pic": {
+                "path": "CONTENT/banners/SYS1.jpg",
+                "rcid": ""
+              }
+            }
+          }
+        ],
+        "AveragePlayTime": 0,
+        "AveragePlayerLevel": 0,
+        "MinPlayers": 0,
+        "MaxPlayers": 0,
+        "Rules": "Normal",
+        "IsSecret": false,
+        "_id": "56c591b3d2720be0288b456d"
+      },
+      "55f2d3fd4bdc2d5f408b4567": {
+        "Enabled": true,
+        "Locked": false,
+        "Name": "hvh map",
+        "Description": "epic style",
+        "Scene": {
+          "path": "maps/dust2.bundle",
+          "rcid": "dust2.scenespreset.assets"
+        },
+        "Area": 0,
+        "RequiredPlayerLevel": 0,
+        "surv_gather_minutes": 1,
+        "surv_min": 6,
+        "surv_max": 9,
+        "sav_gather_minutes": 0,
+        "exit_count": 1,
+        "exit_access_time": 10,
+        "exit_time": 2,
+        "Preview": {
+          "path": "",
+          "rcid": ""
+        },
+        "IconX": 300,
+        "IconY": 500,
+        "Banners": [
+          {
+            "name": "BANNER1",
+            "description": "BANNER1",
+            "pic": {
+              "path": "CONTENT/banners/SYS1.jpg",
+              "rcid": ""
+            }
+          }
+        ],
+        "AveragePlayTime": 0,
+        "AveragePlayerLevel": 1337,
+        "MinPlayers": 0,
+        "MaxPlayers": 0,
+        "Rules": false,
+        "IsSecret": false,
+        "_id": "55f2d3fd4bdc2d5f408b4567",
+        "_Id": "55f2d3fd4bdc2d5f408b4567",
+        "Id": "bigmap"
+      }
+    },
+    "paths": [
+      {
+        "Source": "node:55f2d3fd4bdc2d5f408b4567",
+        "Destination": "node:56c591b3d2720be0288b456d"
+      }
+    ]
+  }
+}

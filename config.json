@@ -1,0 +1,18 @@
+{
+  "port": 1337,
+  "host": "127.0.0.1",
+  "taxonomy": 115,
+  "sessionCookie": "PHPSESSID=alpha-ts",
+  "stash": {
+    "width": 10,
+    "height": 66
+  },
+  "logRequests": true,
+  "logBodies": false,
+  "deadFileRedirect": "http://prod.escapefromtarkov.com",
+  "clientDir": "D:/games/EscapeFromTarkovAlphav0.1.0.1191",
+  "account": {
+    "email": "alpha@tarkov.local",
+    "password": "alpha"
+  }
+}

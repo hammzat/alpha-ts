@@ -1,0 +1,46 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:v="clr-namespace:System;assembly=mscorlib">
+    
+    <v:String x:Key="ApplyingPatchCaption">Installing update</v:String>
+    <v:String x:Key="CheckIntegrityCaption">Checking for integrity</v:String>
+    <v:String x:Key="CheckUpdatesCaption">Checking for updates</v:String>
+    <v:String x:Key="DeleteGameCaption">Remove game</v:String>
+    <v:String x:Key="DownloadingCaption">Downloading</v:String>
+    <v:String x:Key="DownloadingPatchCaption">Downloading update</v:String>
+    <v:String x:Key="LoggedCaption">Logged in as</v:String>
+    <v:String x:Key="LoginCaption">LOG IN &gt;&gt;</v:String>
+    <v:String x:Key="LogOutCaption">Log out</v:String>
+    <v:String x:Key="NoConnectionCaption">NO CONNECTION</v:String>
+    <v:String x:Key="NotEnoughSpaceCaption">Not enough space: </v:String>
+    <v:String x:Key="NotValidFolderCaption">Invalid installation folder!</v:String>
+    <v:String x:Key="ReadyCaption">READY</v:String>
+    <v:String x:Key="RememberCaption">REMEMBER</v:String>
+    <v:String x:Key="RetryCaption">RETRY</v:String>
+    <v:String x:Key="SetFolderCaption">Set folder</v:String>
+    <v:String x:Key="SureCaption">Are you sure?</v:String>
+    <v:String x:Key="VersionCaption">V.</v:String>
+    <v:String x:Key="CheckingFilesCaption">Checking files</v:String>
+    <v:String x:Key="DownloadingFilesCaption">Downloading files</v:String>
+    <v:String x:Key="PatchingCaption">Applying update</v:String>
+    <v:String x:Key="PlayCaption">PLAY</v:String>
+    <v:String x:Key="Downloaded">Downloaded</v:String>
+    <v:String x:Key="ApplicationAlreadyRunningCaption">The application is already running!</v:String>
+    <v:String x:Key="RestartingCaption">Restarting</v:String>
+    <v:String x:Key="UpdatingLauncherCaption">Updating launcher...</v:String>
+    <v:String x:Key="PatchingErrorCaption">Patching error</v:String>
+    <v:String x:Key="WorkingCaption">Working</v:String>
+    <v:String x:Key="AuthorizationCaption">Authorization</v:String>
+    <v:String x:Key="GameCaption">Game</v:String>
+    <v:String x:Key="LauncherCaption">Launcher</v:String>
+    <v:String x:Key="VersionCheckedCaption">Version сhecked</v:String>
+    <v:String x:Key="DeletingGameCaption">Removing game</v:String>
+    <v:String x:Key="UninstallErrorCaption">Uninstall error</v:String>
+    <v:String x:Key="LoginErrorCaption">Login error</v:String>
+    <v:String x:Key="FolderCaption">Folder</v:String>
+    <v:String x:Key="InvalidLoginOrPasswordCaption">Invalid login or password!</v:String>
+    <v:String x:Key="LaucherUpdateErrorCaption">Laucher update error!</v:String>
+    <v:String x:Key="FolderPathCanNotBeEmptyCaption">Folder path can't be empty!</v:String>
+    <v:String x:Key="CancelCaption">Cancel</v:String>
+    <v:String x:Key="AcceptCaption">Accept</v:String>
+</ResourceDictionary>

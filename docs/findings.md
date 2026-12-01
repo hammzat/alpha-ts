@@ -1,0 +1,591 @@
+# Reverse engineering notes — EFT Alpha 0.1.0.1191
+
+Everything here was derived in-session from the files listed. Each claim says
+how it is known. `<game>` = the client folder
+(`E:/Games/INSTALL/EscapeFromTarkovAlphav0.1.0.1191`).
+
+## Target
+
+| Fact | Value | Source |
+| --- | --- | --- |
+| Client version | `0.1.0.1191` | `<game>/version.json` |
+| Engine | Unity, **Mono** (managed, not IL2CPP) | `<game>/Escape from Tarkov Alpha_Data/Mono/`, `Managed/Assembly-CSharp.dll` |
+| Main assembly | `Assembly-CSharp.dll`, 3 211 776 bytes, md5 `706746f4866eae7527c7cd9d2970d0c9` | `md5sum` |
+| Launcher | `eft_launcher.exe`, .NET, **not obfuscated** | `ilspycmd` output in `refs/launcher/` |
+| Backend config | `<game>/client.config.json` → `BackendUrl` | read in decompiler: `EFT/MainApplication.cs:1772` |
+
+The identical `Assembly-CSharp — копия.dll` is just a backup (same md5). The
+copy under `Escape From Tarkov AntiWaterMark/` is a *different* build
+(md5 `e3aa2d36e95031955675ccb9b0d91a67`) — an optional watermark-removal patch,
+not installed.
+
+## Obfuscation (client only)
+
+`Assembly-CSharp.dll` is obfuscated: types and members are renamed
+(`_E914`, `m__E000`), control flow is flattened into `while(true)/switch` with
+arithmetic-garbled case labels, and **string literals are encrypted**.
+
+- Decryption entry point: `_E914._E000(int)` — read in decompiler at
+  `refs/decompiled/-.cs:87715`.
+- The decryptor is *generated at runtime* with `Reflection.Emit`
+  (`TypeBuilder`/`MethodBuilder.DefineMethod`, same region), reading an
+  encrypted blob and splitting it on a separator.
+- Consequence: endpoint paths and taxonomy IDs are **not** recoverable with
+  `grep`. Confirmed: zero matches for `"/client/..."` and zero matches for
+  `"[0-9a-f]{24}"` across all 1146 decompiled `.cs` files, and the same scan
+  over the raw DLL bytes in UTF-16LE and ASCII.
+- Two literals did survive unencrypted and are useful:
+  `"http://{0}/push/notifier/get/{1}"` and `"https://dev-eft.absc.local"`.
+
+Not attempted: running the decryptor to dump the string table. It was not
+needed — the endpoint list came from EmuTarkov plus the client's own request
+log, and the taxonomy answer came from the error messages below.
+
+## The taxonomy version — solved
+
+The client logs `Wrong current taxonomy version:<A> instead:<B>`. Comparing the
+six runs in `<game>/Logs/` shows which number is which:
+
+| Log file | Message | `No C# type` errors |
+| --- | --- | --- |
+| `09.23 19-31-13` | — (8 × HTTP 404) | 0 |
+| `09.23 19-38-56` | `115 instead:341` | **72** |
+| `09.23 19-57-32` | `115 instead:105` | 0 |
+| `09.23 20-07-37` | `115 instead:105` | 0 |
+| `09.23 20-11-30` | `115 instead:105` | 0 |
+| `09.24 18-27-44` | `115 instead:105` | 0 |
+
+`341` is SPT/0.12-era data and `105` is what EmuTarkov's login hardcodes, so
+**`A` = the version the client carries (115)** and `B` = whatever the server
+sent. Therefore:
+
+- The client wants **taxonomy 115**. EmuTarkov sent 105 because it targeted
+  build 0.1.0.1002 — hence that error on every single run.
+  → `alpha-ts` sends `115` (`config.json: taxonomy`).
+- The 72 `No C# type for taxonomy item with id ...` errors belong **only** to
+  the run against modern data. Those node IDs
+  (`590c745b86f7743cc433c5f2` = cigarettes-type barter node,
+  `5a2c3a9486f774688b05e574` = night-vision node) are later additions the alpha
+  client has no C# class for. Verified absent from EmuTarkov's dataset:
+  neither ID appears anywhere under `emut/`, and `items.json` has **no dangling
+  `_parent` references at all** (535 entries: 444 `Item`, 91 `Node`).
+
+So the 2019 EmuTarkov dataset is era-appropriate for this client; there is no
+item-filtering work to do.
+
+## Launcher: why logging in always failed
+
+`eft_launcher.exe` has its backend **compiled in** and never reads
+`client.config.json`:
+
+- `EFT_Launcher.Backend.baseUrl = "http://dev-prod-01.escapefromtarkov.com"`
+  (`refs/launcher/EFT_Launcher/Backend.cs`)
+- endpoints: `baseUrl + "/launcher/login"`, `baseUrl + "/client/game/keepalive"`
+
+That host died years ago, which is exactly what `<game>/log.txt` records
+(`Login error: ... InnerException`). The launcher can only be used if that
+hostname is redirected to `127.0.0.1` in the hosts file.
+
+## Starting the client without the launcher
+
+From `EFT_Launcher.ViewModel` `PlayCommand` (`ViewModel.cs:371`):
+
+```
+"Escape from Tarkov Alpha.exe" -bC5vLmcuaS5u=<LoginAppData> -token=<SessionId>
+```
+
+- `bC5vLmcuaS5u` is base64 for `l.o.g.i.n` (decoded in-session).
+- `LoginAppData` = base64 of the JSON `{"email":…,"password":…,"toggle":…}`
+  (`Backend.CreateLoginAppData`, `DataContract` members `email`, `password`,
+  `toggle` — alphabetical order under `DataContractJsonSerializer`).
+- `SessionId` is the **raw `Set-Cookie` header value** from the login response;
+  the launcher later sends it back verbatim as a `Cookie` header
+  (`ViewModel.cs:500-517`).
+
+`tools/launch-client.js` reproduces this exactly.
+
+## Wire format
+
+- Request and response bodies are **zlib-deflated** JSON; responses carry
+  `Content-Encoding: deflate` and a `Set-Cookie`.
+  (Observed in EmuTarkov's `server.js` and confirmed by this server's own
+  traffic with the client.)
+- The launcher decompresses with `ComponentAce.Compression.Libs.zlib`
+  (`SimpleZlib.Decompress`) — plain zlib, so `zlib.inflateSync` matches.
+- Envelope: `{"err":0,"errmsg":null,"data":…}`, some endpoints adding `"crc"`.
+
+## Trader data mapping
+
+Trader IDs in this dataset are literal names, not ObjectIds: `ItemTrader`,
+`ItemTrader_2` … `ItemTrader_6` (`data/traderList.json`), matching the
+`assort/` and `prices/` filenames.
+
+EmuTarkov sliced the ID out of the URL with hardcoded offsets
+(`url.substring(36)`, `(46)`, `(30)`). The 46 only lines up if the price URL
+carries an extra `trader/` segment, i.e.
+`/client/trading/api/getUserAssortPrice/trader/<id>`. `alpha-ts` matches both
+shapes with a regex instead of counting characters.
+
+## Bugs found in EmuTarkov's server.js (fixed in alpha-ts)
+
+1. **Chunked POST bodies were corrupted.** `req.on('data', …)` inflated *every
+   chunk separately*; any body split across TCP segments failed to inflate.
+   Now the body is buffered and inflated once.
+2. **Shared mutable globals.** `FinalOutput` / `ItemOutput` were module-level,
+   so concurrent requests could overwrite each other's response.
+3. **Out-of-bounds stash scan.** `TradingConfirm` indexed `Stash2D[y + itemY]`
+   with no bounds check, crashing the server when a bought item did not fit
+   near the bottom edge.
+4. **Array mutated while iterating.** `Remove` used `splice` inside `for…in`
+   over the item array, skipping elements.
+5. **`/client/game/keepalive` returned an empty body** rather than an envelope.
+6. **Unknown endpoints returned an empty body**, with no record of what was
+   missing. Now they answer a valid envelope and are logged once to
+   `logs/unhandled.log`.
+7. `activeProfileId` in the login reply was hardcoded to
+   `5c71b934354682353958e984`, while `list.json` only contains
+   `5c71b934354682353958e983`. Now taken from the profile actually served.
+
+## "Profile data loading…" hangs forever — solved
+
+Symptom: the client reaches `Open screen: Loading Profile` and never leaves it.
+It logs one `ArgumentNullException: Argument cannot be null. Parameter name:
+source` and then only sends `/client/game/keepalive` every 30 s. It never
+requests `/client/game/profile/list`.
+
+**This is not specific to `alpha-ts`.** A control run against the untouched
+EmuTarkov (`refs/emut-original`, port 1337) produced the identical request
+sequence and the identical hang. It is a defect in the shipped dataset.
+
+### Where the real log lives
+
+`NLog`'s `<game>/Logs/*errors.log` only records `Error` level and strips the
+stack. The full Unity log — every `Debug.Log`, every backend response body, and
+complete stack traces — is **`<game>/Escape from Tarkov Alpha_Data/output_log.txt`**
+(Unity 5 era wrote it there, not to `AppData/LocalLow`, which for this build is
+empty). That file is what cracked this.
+
+### The stack
+
+```
+System.Linq.Enumerable.ToDictionary[,String,Item] (IEnumerable`1 source, …)
+  at EFT.MainApplication+…(Result`1 )
+```
+
+### The code
+
+`refs/decompiled/EFT/MainApplication.cs:1300` — the `/client/globals` callback:
+
+```csharp
+_E049<_E136>._E000(_E000.Value.config);                 // globals.config
+_E049<_E25D>.Instance._E002(_E000.Value.ItemPresets);   // globals.ItemPresets
+_E12C._E000(_E000.Value.time);                          // globals.time
+this._E001._backEnd.Session._E264(delegate(Result<Profile[]> result)  // profile/list
+```
+
+The globals DTO (`-.cs:20930`) and the consumer (`-.cs:29133`):
+
+```csharp
+public class _E19A {            // what /client/globals deserializes into
+    public _E136   config;
+    public long    time;
+    public _E182[] ItemPresets; // ← array
+}
+
+public void _E002(_E182[] _E000) {
+    ItemPresets = _E000.ToDictionary(obj => obj.Encyclopedia, obj => obj._E000());
+}
+```
+
+`globals.json` ships `config` and `time` but **no `ItemPresets`**, so the field
+deserializes to `null`, `ToDictionary` throws, and the `Session._E264(…)` call
+on the next line — the one that fetches `Result<Profile[]>`, i.e.
+`/client/game/profile/list` — is never reached. Hence the eternal spinner.
+
+### The fix
+
+Add an empty array to `data` in `globals.json`:
+
+```json
+"ItemPresets": []
+```
+
+Safe to leave empty: the only reader, `_E25D._E003(string)` (`-.cs` just below
+`_E002`), falls back to building a fresh item when a key is absent:
+
+```csharp
+return (!ItemPresets.ContainsKey(_E000)) ? this._E000(Guid.NewGuid().ToString(), _E000, null) : ItemPresets[_E000];
+```
+
+Presets are default weapon builds shown in the handbook; with none defined the
+handbook simply has no prebuilt entries.
+
+Ruled out along the way: `config.exp.loot` was the only explicit `null` in
+`globals.json`, and setting it to `[]` changed nothing (game log
+`12.01 18-35-56`) — it was reverted. A recursive scan of `items.json` (all 535
+templates), `characteristics.json`, `locations.json`, `templates.json`,
+`quest_list.json`, `serverList.json` and `traderList.json` finds zero nulls,
+confirming the problem was a *missing* key rather than an explicit null.
+
+Also noted, not investigated: `quest_list.json` serves `data: {}` — an object
+where a list would be expected.
+
+## `/client/weather2` — an endpoint EmuTarkov never had
+
+With `ItemPresets` in place the client got through `profile/list`,
+`locations`, `profile/select`, `locale/En` and `profile/status`, then asked for
+**`/client/weather2`** — which EmuTarkov does not implement. The generic
+fallback envelope (`data: null`) produced:
+
+```
+NullReferenceException
+  at +`1[JsonType.LocationWeatherTime].(Result`2 )
+```
+
+The expected type is named in the trace, and it is **not obfuscated**, so the
+exact contract is readable:
+
+`refs/decompiled/JsonType/LocationWeatherTime.cs`
+
+```csharp
+[_E065("weather")]      public _E5DC Weather;
+[_E065("acceleration")] public float Acceleration;
+[_E065("date")]         public string Date;
+[_E065("time")]         public string Time;
+```
+
+The weather node needs care. Its runtime class `_E5DC` (`-.cs:64499`) has
+fields `Time, Cloudness, Wind, WindDirection, Turbulence, Rain,
+RainRandomness, ScaterringFogDensity/Height, GlobalFogDensity/Height,
+Temperature, AtmospherePressure, MainWind*/TopWind* (Vector2), LyingWater` —
+**but none of those names appear on the wire.** The node is deserialized
+through a surrogate, `_E5DD : _E079<_E5DC>` (`-.cs:64558`), and *its* field
+names are the contract:
+
+```
+time  cloud  wind_speed  wind_direction  wind_gustiness  rain  rain_intensity
+fog   temp   pressure    LyingWater
+MainWindPositionX/Y  MainWindDirectionX/Y  TopWindPositionX/Y  TopWindDirectionX/Y
+```
+
+Mapping back to the runtime class (`_E5DD.Deserialize`, `-.cs:64598`):
+`cloud→Cloudness`, `wind_speed→Wind`, `wind_gustiness→Turbulence`,
+`rain_intensity→RainRandomness`, `fog→ScaterringFogDensity`,
+`temp→Temperature`, `pressure→AtmospherePressure`.
+
+So EmuTarkov's field names were correct all along — they match the surrogate
+exactly. Sending the runtime names instead fails.
+
+The one real trap is `time`: it is a **date string**, not a number.
+
+```csharp
+obj.Time = DateTime.ParseExact(time, <encrypted format>, CultureInfo.InvariantCulture).Ticks;
+```
+
+Feeding it a tick count leaves the surrogate's `time` null and throws
+`ArgumentNullException … Parameter name: s` *while deserializing the
+response* — verified by doing exactly that, which produced
+`In response to /client/weather2: Argument cannot be null. Parameter name: s`
+followed by the same `NullReferenceException` as an unhandled endpoint. The
+format string is encrypted; `yyyy-MM-dd HH:mm:ss` is what EmuTarkov sent and
+it parses.
+
+`alpha-ts` serves the surrogate's names, with `_E5DC._E000()`'s default
+values, on both `/client/weather` and `/client/weather2`.
+
+## The raid location screen — 6436 exceptions from two fields
+
+Clicking through to **Matchmaker Location Selection** produced a flood of
+
+```
+ArgumentOutOfRangeException: Argument is out of range.
+  at System.DateTime..ctor (Boolean check, TimeSpan value)
+  at System.DateTime.op_Addition (DateTime d, TimeSpan t)
+  at +.get_GetCurrentLocationTime ()
+  at LocationConditionsPanel.get_ ()
+  at EFT.UGUI.MatchMakerSelectionLocationScreen…
+```
+
+Both causes are fields of the `/client/weather2` envelope. They are assigned
+straight onto the session (`-.cs:69740`):
+
+```csharp
+Weather      = result.Value.Weather;
+LocationTime = result.Value.Time;          // the envelope's "time"
+Acceleration = result.Value.Acceleration;  // the envelope's "acceleration"
+```
+
+### 1. `time` is a time of day, not a timestamp
+
+`-.cs:69069`:
+
+```csharp
+m__E00E = TimeSpan.Parse(LocationTime) - m__E00D.TimeOfDay;
+```
+
+`TimeSpan.Parse`, not `DateTime.Parse`. It must be `"HH:mm:ss"`. Note this is
+the *outer* `time`; the one inside the weather node goes to
+`DateTime.ParseExact` and stays a full `"yyyy-MM-dd HH:mm:ss"`. Two fields
+named `time` in one response, two different formats.
+
+### 2. `acceleration` must stay under ~4.9
+
+`-.cs:69075`:
+
+```csharp
+public DateTime GetCurrentLocationTime {
+    get {
+        TimeSpan timeSpan = TimeSpan.FromTicks((long)((float)(DateTime.Now - this.m__E00D).Ticks * Acceleration));
+        DateTime dateTime = this.m__E00D + timeSpan;
+        return dateTime + this._E001;   // ← only _E001's getter ever sets m__E00D
+    }
+}
+```
+
+`m__E00D` is assigned **only** inside the `_E001` getter on the last line, so
+on the first call it is still `DateTime.MinValue`. The multiplication
+therefore runs on the ticks from year 1 to now — about 6.4e17 — and anything
+over `DateTime.MaxValue.Ticks` (3.157e18) throws. That caps `Acceleration` at
+roughly **4.9**, and the cap tightens every year as `DateTime.Now` grows.
+
+EmuTarkov's `acceleration: 7` gives 4.5e18 and throws on every repaint of the
+panel. `alpha-ts` sends **1**: the in-game clock then tracks real time and the
+margin is the widest available.
+
+Note the exception repeats from `LocationConditionsPanel.Update()` — once per
+frame — which is why one run logged 10511 of them.
+
+## The raid never started: EmuTarkov's locations are fiction
+
+`locations.json` as shipped describes two made-up places — "Tarkov Streets"
+and an `"hvh map"` with the description `"epic style"` — pointing at
+`maps/develop.bundle` and **`maps/dust2.bundle`**. The log shows the client
+resolving the second one and giving up immediately:
+
+```
+scene preset path:maps/dust2.bundle rcid:dust2.scenespreset.assets
+TRACE-NetworkGameMatching G
+/client/match/group/exit_from_menu    send time:…
+```
+
+No such bundle exists. What the build actually ships
+(`StreamingAssets/Windows/maps/`):
+
+| bundle | asset name (`rcid`) | scenes it pulls in |
+| --- | --- | --- |
+| `factory_preset.bundle` | `factory.ScenesPreset` | `factory4`, `factory4_scripts`, `FactoryNavmesh` |
+| `customs_preset.bundle` | `bigmap.ScenesPreset` | `bigmap_multiScene` + ~15 `custom_*` scenes, `BigmapNavmesh` |
+| `woods_preset.bundle` | `woods.ScenesPreset` | `woods_combined` |
+| `develop_preset.bundle` | `develop.ScenesPreset` | `develop`, `RenderSetup` |
+
+Asset names come from each `.bundle.manifest`; the scene lists from the
+bundles' own strings and from `globalgamemanagers` (all of these scenes are
+compiled into the build's 38 `levelN` files, so the maps really are present).
+
+**`rcid` is matched exactly, case included** (`-.cs:1989`):
+
+```csharp
+UnityEngine.Object obj = (!string.IsNullOrEmpty(rcid))
+    ? data.Assets.FirstOrDefault(o => o.name == rcid)
+    : (data.SameNameAsset ?? data.Assets[0]);
+```
+
+so EmuTarkov's lowercased `dust2.scenespreset.assets` could never have matched
+anything, even had the bundle existed. `customs_preset.bundle` holds two
+assets (`bigmap.ScenesPreset` and `…_streamer`), so there an explicit `rcid`
+is required rather than relying on the `Assets[0]` fallback.
+
+### The Location DTO (`-.cs:20820`)
+
+Worth having in full, because several fields are collections the client walks:
+
+```
+_Id Id Enabled Locked Name Scene(ResourceKey) Description Area
+RequiredPlayerLevel session_duration_minutes surv_gather_minutes
+sav_gather_minutes exit_count exit_access_time exit_time escape_time_limit
+Preview(ResourceKey) filter_ex[] waves[] limits[] points{} doors{}
+containers{} Banners[] MinPlayers MaxPlayers AveragePlayerLevel
+AveragePlayTime Rules(LocationRules) SpawnAreas[] Loot(List<_E17E>)
+```
+
+Two traps: `Rules` is an **enum** — `Normal | AvoidOwnPmc | AvoidAllPmc`
+(`-.cs:20814`) — and EmuTarkov sent `false` for it on the enabled location;
+and `Loot` is a `List`, so `[]`, not `{}`. Every collection is written empty
+rather than omitted, on the `ItemPresets` lesson.
+
+`alpha-ts` ships all four real locations enabled. `Develop` is the lightest
+(two scenes) and so the best first test of entering a raid.
+
+With the real presets in place the client resolves them correctly — the log
+now reads `scene preset path:maps/customs_preset.bundle rcid:bigmap.ScenesPreset`
+— and the `ArgumentOutOfRangeException` flood is gone from the same run, which
+confirms the `acceleration` fix above.
+
+`/client/match/group/status` and `/client/match/group/exit_from_menu` are still
+answered by the fallback envelope. `status` returning `data:null` makes the
+client log `Error updating group list:` and carry on, so it is cosmetic for a
+solo offline raid; its DTO could not be recovered, as the error string itself
+is encrypted and absent from the decompiled source. **`exit_from_menu` is not
+a failure path** — despite the name it is the client leaving the menu *for* the
+raid, and it fires on the normal route in.
+
+## Stuck at "Loading game files 100%" — two missing bundles
+
+Every item template points at an asset bundle through `_props.Prefab.path`.
+EmuTarkov's dataset is newer than this build, and two templates name bundles
+that were never shipped:
+
+| template | `_name` |
+| --- | --- |
+| `56ea70acd2720b844b8b4594` | `scope_all_hensoldt_ff_3-12×56` |
+| `576fd4ec2459777f0b518431` | `scope_dovetail_belomo_pso_1m2-1_4×24` |
+
+Exactly two out of 535 — `tools/check-bundles.js` resolves every template
+against the client's `StreamingAssets/Windows` and finds no others (428 resolve,
+105 carry no `Prefab.path` at all).
+
+This is not cosmetic. The raid loader reads them during
+`Loading bundles for pools...`, and the log ends like this:
+
+```
+FileNotFoundException: Could not find file "…\items\mods\scopes\scope_all_…"
+  at System.IO.File.ReadAllBytes (System.String path)
+  at +.MoveNext ()
+  at UnityEngine.SetupCoroutine.InvokeMoveNext (…)
+EasyAssets:Update()
+```
+
+`File.ReadAllBytes` throws **inside the loader coroutine**, so
+`InvokeMoveNext` tears the coroutine down and nothing ever finishes loading.
+The progress bar sits at 100% and the only thing still moving in the log is
+`keepalive`. One absent file is enough to lose the whole raid.
+
+`tools/check-bundles.js --prune` drops the offending templates from
+`items.json`, the two trader assorts that sold them, and the handbook, keeping
+a `.bak` of each file. 533 templates are served afterwards.
+
+## Location names in the UI
+
+The client resolves a location's name through the locale, not through
+`locations.json`, looking up `<locationId> Name` and `<locationId> Description`
+in `data.locations` under the key `node_<locationId>`. Missing entries log
+
+```
+InvalidLocaleOrStringId; id = 56f40101d2720b2a4d8b45d6 Name, locale = En
+```
+
+and leave the map unnamed on the selection screen. EmuTarkov's locale ships
+four: `Factory`, `Arena`, `Interchange` and `Streets of Tarkov` — of which only
+Factory corresponds to a map this build contains, and its id is the one
+`locations.json` already uses. `alpha-ts` adds `Customs` and `Woods`, and
+renames the `Streets of Tarkov` entry to `Develop (test scene)`, since that id
+is reused for the developer scene.
+
+One more path quirk: the client asks for banners as
+`//uploads/CONTENT/banners/SYS1.jpg`, with a doubled slash, so the redirect
+patterns match `/^\/+uploads\//` rather than a single leading slash.
+
+## The trader screen — 21 NullReferenceExceptions from an empty quest list
+
+Opening a trader threw 21 times. The first stack is the only one that matters;
+the rest follow from it:
+
+```
+at . (.& , IEnumerable`1 )
+at . ()
+at . (EFT.Profile , . )
+at TraderScreensGroup. (. , EFT.Profile , . ,  ,  , System.Action )
+```
+
+`TraderScreensGroup._E000` (`TraderScreensGroup.cs:157`) builds a quest
+controller before it builds any tab:
+
+```csharp
+_E007 = new _E755();
+_E007._E000(_E001, this.m__E003);   // _E001 is the Profile
+```
+
+`_E755 : _E549` (`-.cs:76136`) feeds its base from
+
+```csharp
+protected override IEnumerable<_E545> GetTemplates() => _E547.GlobalTemplates;
+```
+
+and `GlobalTemplates` is the same trap as `globals.ItemPresets`:
+
+```csharp
+public static List<_E545> GlobalTemplates = new List<_E545>();   // -.cs:58520
+...
+_E547.GlobalTemplates = _E001.Value.Templates;   // MainApplication.cs:317
+```
+
+It starts as an empty list and is then **overwritten with whatever the server
+sent**. EmuTarkov answers `/client/quest/list` with `"data":{}`, the DTO is
+`_E19B { List<_E545> Templates; }` (`-.cs:20940`), so `Templates`
+deserializes to null, the empty list is replaced by null, and the first
+enumeration throws. The failure lands on the trader screen rather than at
+startup only because that is the first thing to read it.
+
+Serving `"data":{"Templates":[]}` is the fix. The tabs are built after the
+controller, which is why `Tab.OnPointerClick` and `TraderScreensGroup.Close`
+then threw on every click — those 20 are fallout, not separate bugs.
+
+## The notifier channel must not be compressed
+
+Every other response is deflated, and the client inflates before parsing. The
+notifier is the exception — its pump hands the body straight to the JSON
+parser, so our deflated payload arrived as the raw zlib header:
+
+```
+notification manager received message: x\x9cVJ-*R\xb2\xd1\xb9...
+notification parse exception: : Illegal JSON sequence
+notification parse error reached
+```
+
+`x\x9c` is the zlib magic. `send()` now takes a `plain` flag and
+`/push/notifier/get/*` uses it. The notification DTO could not be
+recovered — the type names and those log strings are all encrypted — so rather
+than guess an event shape, the route holds the long poll open for 15 s and
+answers `{}`: valid JSON that sets no field.
+
+## Notes
+
+`{"Action":"AddNote","note":{"Time":1796154115,"Text":"..."}}`, captured from
+a live client. They are stored at `profile.Notes.Notes` — a holder object
+around the list, not a bare array. `AddNote`, `EditNote` and `DeleteNote` are
+implemented; Edit and Delete address a note by its index in that list.
+
+## `rcid` for a scene preset is not the asset name — unresolved
+
+With the real bundle in place, matching now gets three stages further
+(`TRACE-NetworkGameMatching G → H → I`, where it used to stop at `G`) and
+`Loading bundles for pools...` completes. It then fails here:
+
+```
+Can't fix assetName:develop.scenespreset
+Can't load asset:'develop.scenespreset' from bundle:'maps/develop_preset.bundle'
+Local game matching failed. Can't load asset:'develop.scenespreset' from bundle:'maps/develop_preset.bundle'
+```
+
+The name is **lowercased** — we sent `develop.ScenesPreset`, the real asset
+name — and a "fix assetName" step ran before the load and failed. So this path
+does not use the exact-match loader at `-.cs:1989`; it normalizes the name
+first, and a short mixed-case asset name is not what it normalizes against.
+The routine could not be located: `assetName` appears nowhere in the
+decompiled source and the message is an encrypted literal.
+
+The most likely key is the bundle's own container table, whose entries are
+lowercase full paths — `assets/content/locations/_presets/develop.scenespreset.asset`
+is present verbatim in `develop_preset.bundle`. Three candidates are in
+`locations.json`, one per map, so a single session identifies the format:
+
+| map | `rcid` | candidate |
+| --- | --- | --- |
+| Develop | `assets/content/locations/_presets/develop.scenespreset.asset` | container path |
+| Customs | `assets/content/locations/_presets/bigmap.scenespreset.asset` | container path |
+| Factory | `factory.ScenesPreset.asset` | asset name + extension |
+| Woods | *(empty)* | `SameNameAsset ?? Assets[0]` fallback |
+
+The empty case is the documented fallback in `_E003` and needs no name at all;
+it is only safe where the bundle holds a single asset, which is true of
+`woods_preset`, `factory_preset` and `develop_preset` but not `customs_preset`.
