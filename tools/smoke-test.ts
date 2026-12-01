@@ -247,14 +247,20 @@ async function main(): Promise<void> {
 	}>;
 	const nameless: string[] = [];
 	for (const [id, loc] of Object.entries(locations.data.locations)) {
-		// The client uses the field's own value as the string id, the way
-		// EmuTarkov's menu table maps "NEXT" to "NEXT".
-		for (const field of ['Name', 'Description'] as const) {
-			if (!menuKeys.has(loc[field])) nameless.push(`${loc.Name || id}.${field}`);
-		}
-		if (!localeDoc.data.locations?.[`node_${id}`]) {
+		const entry = localeDoc.data.locations?.[`node_${id}`];
+		if (!entry) {
 			nameless.push(`${loc.Name || id} (no locale entry)`);
+			continue;
 		}
+		for (const field of ['Name', 'Description'] as const) {
+			if (!entry[field]) nameless.push(`${loc.Name || id}.${field}`);
+			if (!loc[field]) nameless.push(`${loc.Name || id}.${field} (empty in locations.json)`);
+		}
+	}
+	// The menu table is served but this build never asks for it - see
+	// docs/findings.md. Checked only so the endpoint cannot quietly break.
+	if (menuKeys.size < 10) {
+		nameless.push(`menu locale served only ${menuKeys.size} strings`);
 	}
 	if (nameless.length) {
 		console.log(`FAIL  unlocalized map text: ${nameless.join(', ')}`);

@@ -872,3 +872,61 @@ message is empty because the client has nothing to report. The flow carries on
 regardless (`Open screen: MatchMakerAcceptScreen` follows it), so for a
 single-player offline raid it costs nothing. Recovering the DTO needs the
 client assemblies, and guessing at it risks the raid path that works today.
+
+## What this build actually calls
+
+A full session, from launch to a raid and back, touches sixteen endpoints and
+no more:
+
+```
+/client/game/login              /client/items
+/client/game/version/validate   /client/items/characteristics
+/client/game/profile/list       /client/globals
+/client/game/profile/select     /client/locations
+/client/profile/status          /client/locale/En
+/client/game/keepalive          /client/quest/list
+/push/notifier/get/<session>    /client/weather2
+/client/match/group/status      /client/match/group/exit_from_menu
+```
+
+Trader endpoints appear only when the trading screen is opened. Several
+endpoints EmuTarkov implements are never requested by 0.1.0.1191 at all -
+`/client/handbook/templates`, `/client/languages`, `/client/server/list`,
+`/client/friend/list`, `/client/mail/dialog/list`, and, more interestingly,
+**`/client/menu/locale/*`**.
+
+That last one settles a question. The free-form UI strings - map names, the
+raid-exit warnings, the experience lines on the result screen - are looked up
+by their own English text, and this build never fetches the table that could
+answer them. So `InvalidLocaleOrStringId; id = Woods` is not a gap to be
+closed: the client falls back to printing the id, the id *is* the English
+text, and the screen reads correctly. `data/menu_locale.json` is still served
+in case a flow asks for it, and it is where a translation would go, but
+nothing in this build reads it.
+
+What the locale genuinely drives is `/client/locale/En`, whose three tables
+are keyed by id - `templates` for items, `locations` for maps, `trading` for
+traders. Those are the ones that must be complete, and the smoke test checks
+them.
+
+## PvE is a client-side switch, and the server cannot fill it
+
+The offline raid screen has three boxes: **Enable OFFLINE mode for this raid**,
+**Random weather and time conditions**, and **Enable PvE**. The last one is
+bots.
+
+Ticking it changes nothing on the wire. A full Factory raid with PvE enabled
+never requested `/client/game/bot/generate` - the endpoint EmuTarkov answers
+with nineteen fully kitted Scavs, which this server still serves. The client
+does not ask.
+
+So bots are spawned from the location itself, out of the `waves` and
+`SpawnAreas` collections, and both are served empty. That is why the maps are
+quiet, and why the static loot that lives in the scenes appears anyway.
+
+Filling them needs the `BotWave` and `SpawnPointParams` DTOs, and those are
+obfuscated like everything else - they would have to come out of the client
+assemblies. Guessing at the shape is the exact failure mode that has bitten
+this project four times already: a field the client enumerates arrives as
+null and the raid dies on the first frame. Raids work now, so this stays a
+known gap rather than an experiment.

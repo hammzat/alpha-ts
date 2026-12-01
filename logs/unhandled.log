@@ -35,3 +35,5 @@
 2026-12-01 21:48:37 POST /client/match/group/status
 2026-12-01 21:48:51 GET /client/match/group/exit_from_menu
 2026-12-01 21:51:30 GET /client/this/does/not/exist
+2026-12-01 21:56:23 POST /client/match/group/status
+2026-12-01 21:56:30 GET /client/match/group/exit_from_menu
