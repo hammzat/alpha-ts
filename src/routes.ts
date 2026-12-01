@@ -37,55 +37,20 @@ function now(): number {
 	return Math.floor(Date.now() / 1000);
 }
 
+/**
+ * The full record for one trader. Served straight out of traderList.json, so
+ * the list and the detail can never drift apart - EmuTarkov fabricated this
+ * response in code and named every trader after its own placeholder id
+ * ("ItemTrader_4"), which is why the game showed six identical strangers.
+ */
 function trader(id: string) {
-	return ok({
-		_id: id,
-		working: true,
-		name: id,
-		surname: id,
-		nickname: id,
-		location: '',
-		avatar: `/files/trader/avatar/${id}.jpg`,
-		balance_rub: 80000000,
-		balance_dol: 80000000,
-		balance_eur: 80000000,
-		display: true,
-		discount: 0,
-		discount_end: 0,
-		buyer_up: false,
-		currency: 'RUB',
-		supply_next_time: now() + 3600,
-		repair: {
-			availability: true,
-			quality: '1.2',
-			excluded_id_list: [],
-			excluded_category: [],
-			currency: '5449016a4bdc2d6f028b456f',
-			currency_coefficient: 1,
-			price_rate: 0
-		},
-		insurance: {
-			availability: true,
-			min_payment: 0,
-			min_return_hour: 24,
-			max_return_hour: 36,
-			max_storage_time: 72,
-			excluded_category: []
-		},
-		gridHeight: 1000,
-		loyalty: {
-			currentLevel: 4,
-			currentStanding: 1,
-			currentSalesSum: 0,
-			loyaltyLevels: {
-				0: { minLevel: 1, minSalesSum: 0, minStanding: 0 },
-				1: { minLevel: 1, minSalesSum: 0, minStanding: 0 },
-				2: { minLevel: 1, minSalesSum: 0, minStanding: 0 },
-				3: { minLevel: 1, minSalesSum: 0, minStanding: 0 }
-			}
-		},
-		sell_category: []
-	});
+	const list = data.json<Envelope<Array<Record<string, unknown>>>>('traderList.json').data;
+	const found = list.find((t) => t._id === id);
+	if (!found) {
+		log.warn(`no trader ${id} in traderList.json`);
+		return ok(null);
+	}
+	return ok(found);
 }
 
 /**
@@ -160,25 +125,14 @@ function weather(): Envelope<WeatherPayload> {
 	}) as Envelope<WeatherPayload>;
 }
 
+/**
+ * The client's generic UI string table, keyed by the English text itself. Any
+ * string it cannot find here is logged as "InvalidLocaleOrStringId" and shown
+ * raw, so the file in data/ is the list of everything a real session asked
+ * for. Because the key is the original text, the value may correct it.
+ */
 function menuLocale() {
-	return ok(
-		{
-			menu: {
-				NEXT: 'NEXT',
-				'Escape from Tarkov': 'ESCAPE FROM TARKOV',
-				'Servers are currently at full capacity': 'Servers are currently at full capacity',
-				EXIT: 'EXIT',
-				'REMEMBER ACCOUNT': 'REMEMBER ACCOUNT',
-				AUTHORIZATION: 'AUTHORIZATION',
-				'Profile data loading...': 'Profile data loading...',
-				'{0} Beta version': '{0} | Alpha Tarkov Server',
-				'DOWN: ': 'DOWN: ',
-				'LEFT: ': 'LEFT: ',
-				'RIGHT: ': 'RIGHT: '
-			}
-		},
-		{ crc: 0 }
-	);
+	return data.raw('menu_locale.json');
 }
 
 function login() {

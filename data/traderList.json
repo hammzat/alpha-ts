@@ -2,55 +2,45 @@
   "err": 0,
   "errmsg": null,
   "data": [
-	{
-      "_id": "ItemTrader",
+    {
+      "_id": "54cb50c76803fa8b248b4571",
       "working": true,
-      "name": "ItemTrader",
-      "surname": "ItemTrader",
-      "nickname": "ItemTrader",
-      "location": "Priozersky reserve",
-      "avatar": "/files/trader/avatar/5c0647fdd443bc2504c2d371.jpg",
+      "name": "Pavel",
+      "surname": "Romanenko",
+      "nickname": "Prapor",
+      "location": "Town",
+      "avatar": "/files/trader/avatar/54cb50c76803fa8b248b4571.jpg",
       "balance_rub": 80000000,
-      "balance_dol": 0,
-      "balance_eur": 0,
+      "balance_dol": 80000000,
+      "balance_eur": 80000000,
       "display": true,
       "discount": 0,
       "discount_end": 0,
       "buyer_up": false,
       "currency": "RUB",
-      "supply_next_time": 1551040000,
+      "supply_next_time": 0,
       "repair": {
-        "availability": false,
-        "quality": "1",
+        "availability": true,
+        "quality": "1.2",
         "excluded_id_list": [],
         "excluded_category": [],
         "currency": "5449016a4bdc2d6f028b456f",
         "currency_coefficient": 1,
-        "price_rate": 175
+        "price_rate": 0
       },
       "insurance": {
-        "availability": false,
+        "availability": true,
         "min_payment": 0,
         "min_return_hour": 24,
         "max_return_hour": 36,
         "max_storage_time": 72,
         "excluded_category": []
       },
-      "standing": {
-        "level": 1,
-        "standing": 13.37,
-        "sales_sum": 1337,
-        "next_level": {
-          "min_level": 1,
-          "min_sales_sum": 0,
-          "min_standing": 0
-        }
-      },
-      "gridHeight": 500,
+      "gridHeight": 1000,
       "loyalty": {
-        "currentLevel": 1337,
-        "currentStanding": 0,
-        "currentSalesSum": 8063,
+        "currentLevel": 4,
+        "currentStanding": 1,
+        "currentSalesSum": 0,
         "loyaltyLevels": {
           "0": {
             "minLevel": 1,
@@ -58,73 +48,63 @@
             "minStanding": 0
           },
           "1": {
-            "minLevel": 15,
-            "minSalesSum": 1000000,
+            "minLevel": 1,
+            "minSalesSum": 0,
             "minStanding": 0
           },
           "2": {
-            "minLevel": 30,
-            "minSalesSum": 1600000,
-            "minStanding": 0.3
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           },
           "3": {
-            "minLevel": 40,
-            "minSalesSum": 2500000,
-            "minStanding": 0.6
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           }
         }
       },
       "sell_category": []
     },
-	{
-      "_id": "ItemTrader_2",
+    {
+      "_id": "54cb57776803fa99248b456e",
       "working": true,
-      "name": "ItemTrader_2",
-      "surname": "ItemTrader_2",
-      "nickname": "ItemTrader_2",
-      "location": "Priozersky reserve",
-      "avatar": "/files/trader/avatar/5c0647fdd443bc2504c2d371.jpg",
+      "name": "Elvira",
+      "surname": "Habibulina",
+      "nickname": "Nurse",
+      "location": "Tarkov",
+      "avatar": "/files/trader/avatar/54cb57776803fa99248b456e.jpg",
       "balance_rub": 80000000,
-      "balance_dol": 0,
-      "balance_eur": 0,
+      "balance_dol": 80000000,
+      "balance_eur": 80000000,
       "display": true,
       "discount": 0,
       "discount_end": 0,
       "buyer_up": false,
       "currency": "RUB",
-      "supply_next_time": 1551040000,
+      "supply_next_time": 0,
       "repair": {
-        "availability": false,
-        "quality": "1",
+        "availability": true,
+        "quality": "1.2",
         "excluded_id_list": [],
         "excluded_category": [],
         "currency": "5449016a4bdc2d6f028b456f",
         "currency_coefficient": 1,
-        "price_rate": 175
+        "price_rate": 0
       },
       "insurance": {
-        "availability": false,
+        "availability": true,
         "min_payment": 0,
         "min_return_hour": 24,
         "max_return_hour": 36,
         "max_storage_time": 72,
         "excluded_category": []
       },
-      "standing": {
-        "level": 1,
-        "standing": 13.37,
-        "sales_sum": 1337,
-        "next_level": {
-          "min_level": 1,
-          "min_sales_sum": 0,
-          "min_standing": 0
-        }
-      },
-      "gridHeight": 500,
+      "gridHeight": 1000,
       "loyalty": {
-        "currentLevel": 1337,
-        "currentStanding": 0,
-        "currentSalesSum": 8063,
+        "currentLevel": 4,
+        "currentStanding": 1,
+        "currentSalesSum": 0,
         "loyaltyLevels": {
           "0": {
             "minLevel": 1,
@@ -132,73 +112,63 @@
             "minStanding": 0
           },
           "1": {
-            "minLevel": 15,
-            "minSalesSum": 1000000,
+            "minLevel": 1,
+            "minSalesSum": 0,
             "minStanding": 0
           },
           "2": {
-            "minLevel": 30,
-            "minSalesSum": 1600000,
-            "minStanding": 0.3
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           },
           "3": {
-            "minLevel": 40,
-            "minSalesSum": 2500000,
-            "minStanding": 0.6
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           }
         }
       },
       "sell_category": []
     },
-	{
-      "_id": "ItemTrader_3",
+    {
+      "_id": "581c7af7ace78e2454d146cf",
       "working": true,
-      "name": "ItemTrader_3",
-      "surname": "ItemTrader_3",
-      "nickname": "ItemTrader_3",
-      "location": "Priozersky reserve",
-      "avatar": "/files/trader/avatar/5c0647fdd443bc2504c2d371.jpg",
+      "name": "Farit",
+      "surname": "Genatulin",
+      "nickname": "Bashkir",
+      "location": "Tarkov",
+      "avatar": "/files/trader/avatar/581c7af7ace78e2454d146cf.jpg",
       "balance_rub": 80000000,
-      "balance_dol": 0,
-      "balance_eur": 0,
+      "balance_dol": 80000000,
+      "balance_eur": 80000000,
       "display": true,
       "discount": 0,
       "discount_end": 0,
       "buyer_up": false,
       "currency": "RUB",
-      "supply_next_time": 1551040000,
+      "supply_next_time": 0,
       "repair": {
-        "availability": false,
-        "quality": "1",
+        "availability": true,
+        "quality": "1.2",
         "excluded_id_list": [],
         "excluded_category": [],
         "currency": "5449016a4bdc2d6f028b456f",
         "currency_coefficient": 1,
-        "price_rate": 175
+        "price_rate": 0
       },
       "insurance": {
-        "availability": false,
+        "availability": true,
         "min_payment": 0,
         "min_return_hour": 24,
         "max_return_hour": 36,
         "max_storage_time": 72,
         "excluded_category": []
       },
-      "standing": {
-        "level": 1,
-        "standing": 13.37,
-        "sales_sum": 1337,
-        "next_level": {
-          "min_level": 1,
-          "min_sales_sum": 0,
-          "min_standing": 0
-        }
-      },
-      "gridHeight": 500,
+      "gridHeight": 1000,
       "loyalty": {
-        "currentLevel": 1337,
-        "currentStanding": 0,
-        "currentSalesSum": 8063,
+        "currentLevel": 4,
+        "currentStanding": 1,
+        "currentSalesSum": 0,
         "loyaltyLevels": {
           "0": {
             "minLevel": 1,
@@ -206,73 +176,63 @@
             "minStanding": 0
           },
           "1": {
-            "minLevel": 15,
-            "minSalesSum": 1000000,
+            "minLevel": 1,
+            "minSalesSum": 0,
             "minStanding": 0
           },
           "2": {
-            "minLevel": 30,
-            "minSalesSum": 1600000,
-            "minStanding": 0.3
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           },
           "3": {
-            "minLevel": 40,
-            "minSalesSum": 2500000,
-            "minStanding": 0.6
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           }
         }
       },
       "sell_category": []
     },
-	{
-      "_id": "ItemTrader_4",
+    {
+      "_id": "579dc571d53a0658a154fbec",
       "working": true,
-      "name": "ItemTrader_4",
-      "surname": "ItemTrader_4",
-      "nickname": "ItemTrader_4",
-      "location": "Priozersky reserve",
-      "avatar": "/files/trader/avatar/5c0647fdd443bc2504c2d371.jpg",
+      "name": "",
+      "surname": "",
+      "nickname": "Fence",
+      "location": "Tarkov",
+      "avatar": "/files/trader/avatar/579dc571d53a0658a154fbec.jpg",
       "balance_rub": 80000000,
-      "balance_dol": 0,
-      "balance_eur": 0,
+      "balance_dol": 80000000,
+      "balance_eur": 80000000,
       "display": true,
       "discount": 0,
       "discount_end": 0,
       "buyer_up": false,
       "currency": "RUB",
-      "supply_next_time": 1551040000,
+      "supply_next_time": 0,
       "repair": {
-        "availability": false,
-        "quality": "1",
+        "availability": true,
+        "quality": "1.2",
         "excluded_id_list": [],
         "excluded_category": [],
         "currency": "5449016a4bdc2d6f028b456f",
         "currency_coefficient": 1,
-        "price_rate": 175
+        "price_rate": 0
       },
       "insurance": {
-        "availability": false,
+        "availability": true,
         "min_payment": 0,
         "min_return_hour": 24,
         "max_return_hour": 36,
         "max_storage_time": 72,
         "excluded_category": []
       },
-      "standing": {
-        "level": 1,
-        "standing": 13.37,
-        "sales_sum": 1337,
-        "next_level": {
-          "min_level": 1,
-          "min_sales_sum": 0,
-          "min_standing": 0
-        }
-      },
-      "gridHeight": 500,
+      "gridHeight": 1000,
       "loyalty": {
-        "currentLevel": 1337,
-        "currentStanding": 0,
-        "currentSalesSum": 8063,
+        "currentLevel": 4,
+        "currentStanding": 1,
+        "currentSalesSum": 0,
         "loyaltyLevels": {
           "0": {
             "minLevel": 1,
@@ -280,73 +240,63 @@
             "minStanding": 0
           },
           "1": {
-            "minLevel": 15,
-            "minSalesSum": 1000000,
+            "minLevel": 1,
+            "minSalesSum": 0,
             "minStanding": 0
           },
           "2": {
-            "minLevel": 30,
-            "minSalesSum": 1600000,
-            "minStanding": 0.3
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           },
           "3": {
-            "minLevel": 40,
-            "minSalesSum": 2500000,
-            "minStanding": 0.6
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           }
         }
       },
       "sell_category": []
     },
-	{
-      "_id": "ItemTrader_5",
+    {
+      "_id": "581c7a7dace78e2454d146c9",
       "working": true,
-      "name": "ItemTrader_5",
-      "surname": "ItemTrader_5",
-      "nickname": "ItemTrader_5",
-      "location": "Priozersky reserve",
-      "avatar": "/files/trader/avatar/5c0647fdd443bc2504c2d371.jpg",
+      "name": "Sergey",
+      "surname": "Samoilov",
+      "nickname": "Locksmith",
+      "location": "Tarkov",
+      "avatar": "/files/trader/avatar/581c7a7dace78e2454d146c9.jpg",
       "balance_rub": 80000000,
-      "balance_dol": 0,
-      "balance_eur": 0,
+      "balance_dol": 80000000,
+      "balance_eur": 80000000,
       "display": true,
       "discount": 0,
       "discount_end": 0,
       "buyer_up": false,
       "currency": "RUB",
-      "supply_next_time": 1551040000,
+      "supply_next_time": 0,
       "repair": {
-        "availability": false,
-        "quality": "1",
+        "availability": true,
+        "quality": "1.2",
         "excluded_id_list": [],
         "excluded_category": [],
         "currency": "5449016a4bdc2d6f028b456f",
         "currency_coefficient": 1,
-        "price_rate": 175
+        "price_rate": 0
       },
       "insurance": {
-        "availability": false,
+        "availability": true,
         "min_payment": 0,
         "min_return_hour": 24,
         "max_return_hour": 36,
         "max_storage_time": 72,
         "excluded_category": []
       },
-      "standing": {
-        "level": 1,
-        "standing": 13.37,
-        "sales_sum": 1337,
-        "next_level": {
-          "min_level": 1,
-          "min_sales_sum": 0,
-          "min_standing": 0
-        }
-      },
-      "gridHeight": 500,
+      "gridHeight": 1000,
       "loyalty": {
-        "currentLevel": 1337,
-        "currentStanding": 0,
-        "currentSalesSum": 8063,
+        "currentLevel": 4,
+        "currentStanding": 1,
+        "currentSalesSum": 0,
         "loyaltyLevels": {
           "0": {
             "minLevel": 1,
@@ -354,73 +304,63 @@
             "minStanding": 0
           },
           "1": {
-            "minLevel": 15,
-            "minSalesSum": 1000000,
+            "minLevel": 1,
+            "minSalesSum": 0,
             "minStanding": 0
           },
           "2": {
-            "minLevel": 30,
-            "minSalesSum": 1600000,
-            "minStanding": 0.3
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           },
           "3": {
-            "minLevel": 40,
-            "minSalesSum": 2500000,
-            "minStanding": 0.6
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           }
         }
       },
       "sell_category": []
     },
-	{
-      "_id": "ItemTrader_6",
+    {
+      "_id": "581c79e4ace78e2454d146c5",
       "working": true,
-      "name": "ItemTrader_6",
-      "surname": "ItemTrader_6",
-      "nickname": "ItemTrader_6",
-      "location": "Priozersky reserve",
-      "avatar": "/files/trader/avatar/5c0647fdd443bc2504c2d371.jpg",
+      "name": "Tadeush",
+      "surname": "Pilsudski",
+      "nickname": "Pshek",
+      "location": "Tarkov",
+      "avatar": "/files/trader/avatar/581c79e4ace78e2454d146c5.jpg",
       "balance_rub": 80000000,
-      "balance_dol": 0,
-      "balance_eur": 0,
+      "balance_dol": 80000000,
+      "balance_eur": 80000000,
       "display": true,
       "discount": 0,
       "discount_end": 0,
       "buyer_up": false,
-      "currency": "RUB",
-      "supply_next_time": 1551040000,
+      "currency": "USD",
+      "supply_next_time": 0,
       "repair": {
-        "availability": false,
-        "quality": "1",
+        "availability": true,
+        "quality": "1.2",
         "excluded_id_list": [],
         "excluded_category": [],
-        "currency": "5449016a4bdc2d6f028b456f",
+        "currency": "5696686a4bdc2da3298b456a",
         "currency_coefficient": 1,
-        "price_rate": 175
+        "price_rate": 0
       },
       "insurance": {
-        "availability": false,
+        "availability": true,
         "min_payment": 0,
         "min_return_hour": 24,
         "max_return_hour": 36,
         "max_storage_time": 72,
         "excluded_category": []
       },
-      "standing": {
-        "level": 1,
-        "standing": 13.37,
-        "sales_sum": 1337,
-        "next_level": {
-          "min_level": 1,
-          "min_sales_sum": 0,
-          "min_standing": 0
-        }
-      },
-      "gridHeight": 500,
+      "gridHeight": 1000,
       "loyalty": {
-        "currentLevel": 1337,
-        "currentStanding": 0,
-        "currentSalesSum": 8063,
+        "currentLevel": 4,
+        "currentStanding": 1,
+        "currentSalesSum": 0,
         "loyaltyLevels": {
           "0": {
             "minLevel": 1,
@@ -428,19 +368,19 @@
             "minStanding": 0
           },
           "1": {
-            "minLevel": 15,
-            "minSalesSum": 1000000,
+            "minLevel": 1,
+            "minSalesSum": 0,
             "minStanding": 0
           },
           "2": {
-            "minLevel": 30,
-            "minSalesSum": 1600000,
-            "minStanding": 0.3
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           },
           "3": {
-            "minLevel": 40,
-            "minSalesSum": 2500000,
-            "minStanding": 0.6
+            "minLevel": 1,
+            "minSalesSum": 0,
+            "minStanding": 0
           }
         }
       },

@@ -1,0 +1,35 @@
+{
+  "err": 0,
+  "errmsg": null,
+  "data": {
+    "menu": {
+      "NEXT": "NEXT",
+      "Escape from Tarkov": "ESCAPE FROM TARKOV",
+      "Servers are currently at full capacity": "Servers are currently at full capacity",
+      "EXIT": "EXIT",
+      "REMEMBER ACCOUNT": "REMEMBER ACCOUNT",
+      "AUTHORIZATION": "AUTHORIZATION",
+      "Profile data loading...": "Profile data loading...",
+      "{0} Beta version": "{0} | Alpha Tarkov Server",
+      "DOWN: ": "DOWN: ",
+      "LEFT: ": "LEFT: ",
+      "RIGHT: ": "RIGHT: ",
+      "Factory": "Factory",
+      "Customs": "Customs",
+      "Woods": "Woods",
+      "Develop (test scene)": "Develop (test scene)",
+      "Attention! You've left the raid and lost everything brought or found in it.": "Attention! You left the raid and lost everything you brought in or found.",
+      "When you leave the raid you can't get anything and also receieve Left the Action exit status.": "Leaving the raid this way keeps nothing you are carrying, and the raid is recorded as Left the Action.",
+      "Exploring experience - Exploration bonus (50)": "Exploration bonus (50)",
+      "Exploring experience - Exploration bonus (100)": "Exploration bonus (100)",
+      "Exploring experience - Exploration bonus (500)": "Exploration bonus (500)",
+      "Looting Experience - Items (5)": "Looted items (5)",
+      "Looting Experience - Items (10)": "Looted items (10)",
+      "Looting Experience - Items (15)": "Looted items (15)",
+      "Looting Experience - Items (20)": "Looted items (20)",
+      "Looting Experience - Items (40)": "Looted items (40)",
+      "Looting Experience - Breached doors (10)": "Breached doors (10)"
+    }
+  },
+  "crc": 0
+}

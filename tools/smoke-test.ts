@@ -83,9 +83,9 @@ const GET_ROUTES = [
 	'/client/friend/list',
 	'/client/friend/request/list/inbox',
 	'/client/mail/dialog/list',
-	'/client/trading/api/getTrader/ItemTrader',
-	'/client/trading/api/getTraderAssort/ItemTrader_2',
-	'/client/trading/api/getUserAssortPrice/trader/ItemTrader_2',
+	'/client/trading/api/getTrader/54cb50c76803fa8b248b4571',
+	'/client/trading/api/getTraderAssort/54cb57776803fa99248b456e',
+	'/client/trading/api/getUserAssortPrice/trader/54cb57776803fa99248b456e',
 	'/launcher/login'
 ];
 

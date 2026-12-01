@@ -53,7 +53,7 @@
         "Enabled": true,
         "Locked": false,
         "Name": "Customs",
-        "Description": "A customs terminal and the industrial area around it. Open ground, long sightlines.",
+        "Description": "The customs terminal on the road out of Tarkov, and the industrial yards that grew up around it. TerraGroup moved its cargo through here, which is why the checkpoints went up and why everyone with a rifle wants the road. Open ground, long sightlines, and the only way west.",
         "Scene": {
           "path": "maps/customs_preset.bundle",
           "rcid": "assets/content/locations/_presets/bigmap.scenespreset.asset"
@@ -96,7 +96,7 @@
         "Enabled": true,
         "Locked": false,
         "Name": "Woods",
-        "Description": "Dense forest west of Tarkov. Wide, quiet, and easy to get lost in.",
+        "Description": "The forest west of Tarkov, wrapped around an abandoned sawmill. Wide, quiet and almost featureless, which cuts both ways: cover is everywhere, and so is everybody else. Nothing here stops a bullet except trees.",
         "Scene": {
           "path": "maps/woods_preset.bundle",
           "rcid": "assets/content/locations/_presets/woods.scenespreset.asset"
@@ -138,8 +138,8 @@
         "Id": "develop",
         "Enabled": true,
         "Locked": false,
-        "Name": "Develop",
-        "Description": "Developer test scene.",
+        "Name": "Develop (test scene)",
+        "Description": "A developer test scene left in the build. Two sub-scenes, nothing much in them, and the fastest map in the game to load - which makes it the place to check whether raids work at all.",
         "Scene": {
           "path": "maps/develop_preset.bundle",
           "rcid": "assets/content/locations/_presets/develop.scenespreset.asset"

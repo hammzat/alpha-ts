@@ -648,3 +648,88 @@ Node 23.6+ strips types and runs `.ts` directly, so this costs no build step
 and no runtime dependency; `tsconfig.json` sets `erasableSyntaxOnly`, which
 makes the syntax that type stripping cannot handle (`enum`, `namespace`,
 parameter properties) a compile error too.
+
+## Woods — my own regression, and what caused it
+
+Woods failed where three maps had succeeded, with a different exception:
+
+```
+KeyNotFoundException: The given key was not present in the dictionary.
+  at Dictionary`2[System.String,EFT.InventoryLogic.Item].get_Item (String key)
+  at EFT.LocalGame. (Int32, Boolean, EPlayerSide, ...)
+```
+
+Pruning the two templates whose bundles were missing left **references to them
+behind**. Slot filters name what may be screwed into a socket, and they write
+the id with a prefix:
+
+```json
+"node:56ea70acd2720b844b8b4594"
+```
+
+so an exact-match search for the bare id finds nothing — which is why a first
+scrub reported zero while `grep` still counted nine. One more reference sat in
+a `_proto` field, naming the deleted template outright. `LocalGame` resolves
+all of these through a `Dictionary<string, Item>` when a raid starts, and
+throws on the first one that is gone. The other three maps got away with it
+because no bot happened to be rolled with that weapon.
+
+Fixed by scrubbing the nine filter entries and repointing the `_proto` at a
+surviving sibling. `tools/check-bundles.ts --prune` now does this itself, so
+removing a template can no longer leave a dangling reference: it walks the
+whole document, drops `"<id>"` and `"node:<id>"` from every array, and deletes
+any scalar field naming a removed template.
+
+**A dangling reference is worse than the missing bundle was.** The bundle cost
+a hang on a loading screen that a log explained; the reference cost an
+exception at raid start on one map in four.
+
+## Traders
+
+EmuTarkov served six placeholders — `ItemTrader`, `ItemTrader_2` … — with
+`name`, `surname` and `nickname` all set to the id, so the game showed six
+identical strangers with no names. Meanwhile its own locale already carried
+**eleven real alpha traders** in `data.trading`, keyed by their genuine ids,
+and nothing ever asked for them. The log says the client was trying:
+
+```
+InvalidLocaleOrStringId; id = ItemTrader_6 Nickname, locale = En
+InvalidLocaleOrStringId; id = ItemTrader_6 FullName, locale = En
+InvalidLocaleOrStringId; id = ItemTrader_6 Location, locale = En
+```
+
+It looks a trader up by `<traderId> <field>` in exactly the way it looks up a
+location. Give it the real ids and the names appear.
+
+Each assortment was matched to the trader it suits, by what it actually sells:
+
+| id | trader | sells | currency |
+| --- | --- | --- | --- |
+| `54cb50c76803fa8b248b4571` | Prapor — Pavel Romanenko, Town | barrels, stocks, magazines, sights | RUB |
+| `54cb57776803fa99248b456e` | Nurse — Elvira Habibulina | food, household goods, electronics, barter | RUB |
+| `581c7af7ace78e2454d146cf` | Bashkir — Farit Genatulin | ammunition and ammo boxes | RUB |
+| `579dc571d53a0658a154fbec` | Fence | anything and everything | RUB |
+| `581c7a7dace78e2454d146c9` | Locksmith — Sergey Samoilov | keys and containers | RUB |
+| `581c79e4ace78e2454d146c5` | Pshek — Tadeush Pilsudski | suppressors, mounts, optics | USD |
+
+The Locksmith assignment is not arbitrary: that assortment holds sixteen keys.
+`getTrader/<id>` is now served out of `traderList.json` rather than fabricated
+in code, so the list and the detail cannot drift apart.
+
+## Localization
+
+The client runs three different things through the locale, and logs
+`InvalidLocaleOrStringId` for each miss:
+
+- **items**, as `node_<templateId>` in `data.templates` — nine of the 533
+  templates had no entry, among them the Beta and Gamma secure containers, the
+  AKS-74UN and AKS-74UB, both EOTech XPS3 sights and the VOMZ Pilad. The stash
+  had an entry with a blank `ShortName`, which counts as a miss. All 533 now
+  resolve.
+- **locations and traders**, as `<id> <field>` in `data.locations` and
+  `data.trading`.
+- **plain UI text**, keyed by the English string itself. Because the key *is*
+  the original text, the value is free to improve on it — the game's own
+  "you … also receieve Left the Action exit status" is corrected in passing.
+  These moved out of a literal in `routes.ts` into `data/menu_locale.json`;
+  the file is the list of every string a real session asked for.

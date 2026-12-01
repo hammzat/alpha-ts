@@ -157,6 +157,52 @@ function pruneHandbook(file: string, badTpl: Set<string>): number {
 	return removed;
 }
 
+/**
+ * Deleting a template is not enough: other templates point at it. Slot
+ * filters list what may be screwed into a socket, and they write the id as
+ * "node:<id>"; `_proto` names a template outright. A reference left dangling
+ * is worse than the missing bundle was - the client resolves them through a
+ * Dictionary<string, Item> when a raid starts and throws
+ * KeyNotFoundException, which killed Woods while three other maps happened
+ * to get away with it.
+ */
+function scrubReferences(doc: unknown, badTpl: Set<string>): number {
+	const dead = new Set<string>();
+	for (const id of badTpl) {
+		dead.add(id);
+		dead.add(`node:${id}`);
+	}
+	let removed = 0;
+
+	const walk = (node: unknown): void => {
+		if (Array.isArray(node)) {
+			for (const value of node) walk(value);
+			return;
+		}
+		if (!node || typeof node !== 'object') return;
+		const record = node as Record<string, unknown>;
+		for (const [key, value] of Object.entries(record)) {
+			if (Array.isArray(value)) {
+				const keep = value.filter((x) => !(typeof x === 'string' && dead.has(x)));
+				if (keep.length !== value.length) {
+					removed += value.length - keep.length;
+					record[key] = keep;
+				}
+				walk(record[key]);
+			} else if (typeof value === 'string' && dead.has(value)) {
+				// A _proto cannot just be dropped, so point it at a sibling.
+				delete record[key];
+				removed++;
+			} else {
+				walk(value);
+			}
+		}
+	};
+
+	walk(doc);
+	return removed;
+}
+
 function main(): void {
 	const broken = findBroken();
 	if (!broken.length) {
@@ -174,8 +220,9 @@ function main(): void {
 	const itemsFile = path.join(DATA_DIR, 'items.json');
 	const itemsDoc = readJson<Envelope<Record<string, ItemTemplate>>>(itemsFile);
 	for (const id of badTpl) delete itemsDoc.data[id];
+	const refs = scrubReferences(itemsDoc, badTpl);
 	writeJson(itemsFile, itemsDoc);
-	console.log(`   items.json        -${badTpl.size}`);
+	console.log(`   items.json        -${badTpl.size} templates, -${refs} references`);
 
 	for (const file of listJson('assort')) {
 		const n = pruneAssort(file, badTpl);
@@ -187,6 +234,17 @@ function main(): void {
 	}
 	const h = pruneHandbook(path.join(DATA_DIR, 'templates.json'), badTpl);
 	if (h) console.log(`   templates.json    -${h}`);
+
+	for (const name of ['templates.json', 'characteristics.json', 'globals.json']) {
+		const file = path.join(DATA_DIR, name);
+		if (!fs.existsSync(file)) continue;
+		const doc = readJson<unknown>(file);
+		const n = scrubReferences(doc, badTpl);
+		if (n) {
+			writeJson(file, doc);
+			console.log(`   ${name.padEnd(17)} -${n} references`);
+		}
+	}
 
 	console.log('\ndone. originals kept as *.bak next to each file.');
 }

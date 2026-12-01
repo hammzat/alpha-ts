@@ -401,9 +401,9 @@
         "Description": "Surefire SOCOM556-MINI MONSTER 5.56х45 and .223 silencer is a shorter version of the SOCOM556-MONSTER. Can only be installed on compatible Surefire muzzle devices."
       },
       "node_55d7217a4bdc2d86028b456d": {
-        "Name": "Default Inventory",
-        "ShortName": "",
-        "Description": ""
+        "Name": "Stash",
+        "ShortName": "Stash",
+        "Description": "Everything you own between raids lives here."
       },
       "node_55f84c3c4bdc2d5f408b4576": {
         "Name": "Daniel Defence RIS II 9.5 foregrip for AR-15-compatible systems",
@@ -2679,6 +2679,51 @@
         "Name": "EDIT",
         "ShortName": "EDIT",
         "Description": "EDIT"
+      },
+      "node_54009119af1c881c07000029": {
+        "Name": "Item",
+        "ShortName": "Item",
+        "Description": "The root of the item tree. Nothing is ever this on its own."
+      },
+      "node_583990e32459771419544dd2": {
+        "Name": "Kalashnikov AKS-74UN 5.45x39 assault rifle",
+        "ShortName": "AKS-74UN",
+        "Description": "Shortened AKS-74U fitted with a side dovetail for night optics. Brutally loud, brutally short, and made for fighting in corridors."
+      },
+      "node_5839a40f24597726f856b511": {
+        "Name": "Kalashnikov AKS-74UB 5.45x39 assault rifle",
+        "ShortName": "AKS-74UB",
+        "Description": "The suppressed variant of the AKS-74U, built around the PBS-4 can and a dust cover that takes a dovetail mount."
+      },
+      "node_5839a7742459773cf9693481": {
+        "Name": "AKS-74UB dust cover",
+        "ShortName": "AKS-74UB",
+        "Description": "Receiver cover for the AKS-74UB, carrying the rear sight and a dovetail rail for optics."
+      },
+      "node_58491f3324597764bc48fa02": {
+        "Name": "EOTech XPS3-0 holographic sight",
+        "ShortName": "XPS3-0",
+        "Description": "Compact holographic sight with a 65 MOA ring and a 1 MOA dot. Short enough to leave rail for a magnifier behind it."
+      },
+      "node_584924ec24597768f12ae244": {
+        "Name": "EOTech XPS3-2 holographic sight",
+        "ShortName": "XPS3-2",
+        "Description": "The two-dot reticle version of the XPS3: a 65 MOA ring with 1 MOA dots at zero and at a longer hold."
+      },
+      "node_584984812459776a704a82a6": {
+        "Name": "VOMZ Pilad P1X42 Weaver reflex sight",
+        "ShortName": "Pilad P1X42",
+        "Description": "Russian-made open reflex sight on a Weaver mount. Cheap, light, and far better than iron sights in the dark."
+      },
+      "node_5857a8b324597729ab0a0e7d": {
+        "Name": "Secure container Beta",
+        "ShortName": "Beta",
+        "Description": "A 3x2 secure container. What is inside comes back out of the raid with you, whatever happens in it."
+      },
+      "node_5857a8bc2459772bad15db29": {
+        "Name": "Secure container Gamma",
+        "ShortName": "Gamma",
+        "Description": "A 3x3 secure container, the largest of them. Its contents survive the raid no matter how it ends."
       }
     },
     "locations": {
@@ -2762,7 +2807,7 @@
       },
       "node_56c591b3d2720be0288b456d": {
         "Name": "Develop (test scene)",
-        "Description": "Developer test scene. Two sub-scenes, nothing in them - the lightest map in the build and the easiest to load.",
+        "Description": "A developer test scene left in the build. Two sub-scenes, nothing much in them, and the fastest map in the game to load - which makes it the place to check whether raids work at all.",
         "pic": {
           "path": "CONTENT/banners/SYS1.jpg",
           "rcid": ""
@@ -2771,7 +2816,7 @@
       },
       "node_56f40101d2720b2a4d8b45d6": {
         "Name": "Customs",
-        "Description": "A customs terminal on the road out of Tarkov, with the industrial yards and warehouses around it. Open ground, long sightlines, and the only way west.",
+        "Description": "The customs terminal on the road out of Tarkov, and the industrial yards that grew up around it. TerraGroup moved its cargo through here, which is why the checkpoints went up and why everyone with a rifle wants the road. Open ground, long sightlines, and the only way west.",
         "pic": {
           "path": "CONTENT/banners/SYS1.jpg",
           "rcid": ""
@@ -2780,7 +2825,7 @@
       },
       "node_5704e3c2d2720bac5b8b4567": {
         "Name": "Woods",
-        "Description": "The forest west of Tarkov, around the old sawmill. Wide, quiet, and easy to get lost in - cover is everywhere and so is everyone else.",
+        "Description": "The forest west of Tarkov, wrapped around an abandoned sawmill. Wide, quiet and almost featureless, which cuts both ways: cover is everywhere, and so is everybody else. Nothing here stops a bullet except trees.",
         "pic": {
           "path": "CONTENT/banners/SYS1.jpg",
           "rcid": ""
