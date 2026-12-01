@@ -1,0 +1,26 @@
+{
+	"compilerOptions": {
+		"target": "ES2023",
+		"lib": ["ES2023"],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"types": ["node"],
+
+		"strict": true,
+		"noImplicitOverride": true,
+		"noFallthroughCasesInSwitch": true,
+		"skipLibCheck": true,
+
+		/* Nothing is ever built: Node 23.6+ strips the types and runs the .ts
+		   files directly, which is why the imports carry a .ts extension. */
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+
+		/* Type stripping only erases syntax - it never generates code - so
+		   enum, namespace and parameter properties are off limits. This makes
+		   using one a compile error rather than a crash at startup. */
+		"erasableSyntaxOnly": true
+	},
+	"include": ["server.ts", "src/**/*.ts", "tools/**/*.ts"]
+}

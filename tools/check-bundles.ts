@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Every item template points at an asset bundle through _props.Prefab.path.
  * EmuTarkov's dataset is newer than this client, so a few templates reference
@@ -8,57 +6,88 @@
  * missing file kills the coroutine - loading stops dead at "Loading game
  * files 100%".
  *
- *   node tools/check-bundles.js            report only
- *   node tools/check-bundles.js --prune    drop the broken templates
+ *   npm run check-bundles           report only
+ *   npm run check-bundles -- --prune    drop the broken templates
  *
  * --prune rewrites items.json, every assort and price list, and the handbook,
  * keeping a one-time .bak of each file it touches.
  */
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
 
-const cfg = require(path.join(__dirname, '..', 'src', 'config'));
+import cfg from '../src/config.ts';
+import type { Envelope, InventoryItem, ItemTemplate } from '../src/types.ts';
 
 const DATA_DIR = path.join(cfg.ROOT, 'data');
 const PRUNE = process.argv.includes('--prune');
 
-function bundleRoot() {
-	return path.join(cfg.clientDir, 'Escape from Tarkov Alpha_Data', 'StreamingAssets', 'Windows');
+interface Broken {
+	id: string;
+	name: string;
+	prefab: string;
 }
 
-function readJson(file) {
-	return JSON.parse(fs.readFileSync(file, 'utf8'));
+interface Assort {
+	items: InventoryItem[];
+	barter_scheme?: Record<string, unknown>;
+	loyal_level_items?: Record<string, unknown>;
 }
 
-function writeJson(file, doc) {
+interface Handbook {
+	Categories: unknown[];
+	Items: Array<{ Id: string; [key: string]: unknown }>;
+}
+
+function bundleRoot(): string {
+	return path.join(
+		cfg.clientDir ?? '',
+		'Escape from Tarkov Alpha_Data',
+		'StreamingAssets',
+		'Windows'
+	);
+}
+
+function readJson<T>(file: string): T {
+	return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+}
+
+function writeJson(file: string, doc: unknown): void {
 	const backup = `${file}.bak`;
 	if (!fs.existsSync(backup)) fs.copyFileSync(file, backup);
 	fs.writeFileSync(file, JSON.stringify(doc, null, 2), 'utf8');
 }
 
-function listJson(dir) {
+function listJson(dir: string): string[] {
 	const full = path.join(DATA_DIR, dir);
 	if (!fs.existsSync(full)) return [];
-	return fs.readdirSync(full).filter((f) => f.endsWith('.json')).map((f) => path.join(full, f));
+	return fs
+		.readdirSync(full)
+		.filter((f) => f.endsWith('.json'))
+		.map((f) => path.join(full, f));
 }
 
-function findBroken() {
+function findBroken(): Broken[] {
 	const root = bundleRoot();
-	if (!fs.existsSync(root)) {
+	if (!cfg.clientDir || !fs.existsSync(root)) {
 		console.error(`error: client bundles not found at ${root}`);
 		console.error('check "clientDir" in config.json');
 		process.exit(1);
 	}
 
-	const items = readJson(path.join(DATA_DIR, 'items.json')).data;
-	const broken = [];
+	const items = readJson<Envelope<Record<string, ItemTemplate>>>(
+		path.join(DATA_DIR, 'items.json')
+	).data;
+	const broken: Broken[] = [];
 	let ok = 0;
 	let noPrefab = 0;
 
 	for (const [id, tpl] of Object.entries(items)) {
-		const prefab = tpl._props && tpl._props.Prefab && tpl._props.Prefab.path;
-		if (!prefab) { noPrefab++; continue; }
+		const prefab = tpl._props?.Prefab?.path;
+		if (!prefab) {
+			noPrefab++;
+			continue;
+		}
 		if (fs.existsSync(path.join(root, prefab.split('/').join(path.sep)))) ok++;
 		else broken.push({ id, name: tpl._name, prefab });
 	}
@@ -72,45 +101,54 @@ function findBroken() {
 }
 
 /** Items in an assort are a tree; dropping a root drops what hangs off it. */
-function pruneAssort(file, badTpl) {
-	const doc = readJson(file);
+function pruneAssort(file: string, badTpl: Set<string>): number {
+	const doc = readJson<Envelope<Assort>>(file);
 	const data = doc.data;
 	if (!Array.isArray(data.items)) return 0;
 
-	const doomed = new Set(data.items.filter((it) => badTpl.has(it._tpl)).map((it) => it._id));
+	const doomed = new Set(
+		data.items.filter((it) => badTpl.has(it._tpl)).map((it) => it._id)
+	);
 	let grew = true;
 	while (grew) {
 		grew = false;
 		for (const it of data.items) {
-			if (!doomed.has(it._id) && doomed.has(it.parentId)) { doomed.add(it._id); grew = true; }
+			if (!doomed.has(it._id) && it.parentId !== undefined && doomed.has(it.parentId)) {
+				doomed.add(it._id);
+				grew = true;
+			}
 		}
 	}
 	if (!doomed.size) return 0;
 
 	data.items = data.items.filter((it) => !doomed.has(it._id));
-	for (const key of ['barter_scheme', 'loyal_level_items']) {
-		if (data[key] && typeof data[key] === 'object') {
-			for (const id of doomed) delete data[key][id];
+	for (const key of ['barter_scheme', 'loyal_level_items'] as const) {
+		const table = data[key];
+		if (table && typeof table === 'object') {
+			for (const id of doomed) delete table[id];
 		}
 	}
 	writeJson(file, doc);
 	return doomed.size;
 }
 
-function pruneKeyedByTpl(file, badTpl) {
-	const doc = readJson(file);
+function pruneKeyedByTpl(file: string, badTpl: Set<string>): number {
+	const doc = readJson<Envelope<Record<string, unknown>>>(file);
 	const data = doc.data;
 	if (!data || typeof data !== 'object' || Array.isArray(data)) return 0;
 	let removed = 0;
 	for (const id of badTpl) {
-		if (Object.prototype.hasOwnProperty.call(data, id)) { delete data[id]; removed++; }
+		if (Object.prototype.hasOwnProperty.call(data, id)) {
+			delete data[id];
+			removed++;
+		}
 	}
 	if (removed) writeJson(file, doc);
 	return removed;
 }
 
-function pruneHandbook(file, badTpl) {
-	const doc = readJson(file);
+function pruneHandbook(file: string, badTpl: Set<string>): number {
+	const doc = readJson<Envelope<Handbook>>(file);
 	if (!doc.data || !Array.isArray(doc.data.Items)) return 0;
 	const before = doc.data.Items.length;
 	doc.data.Items = doc.data.Items.filter((entry) => !badTpl.has(entry.Id));
@@ -119,7 +157,7 @@ function pruneHandbook(file, badTpl) {
 	return removed;
 }
 
-function main() {
+function main(): void {
 	const broken = findBroken();
 	if (!broken.length) {
 		console.log('\nnothing to do - every template resolves to a real bundle.');
@@ -134,7 +172,7 @@ function main() {
 	console.log('\npruning:');
 
 	const itemsFile = path.join(DATA_DIR, 'items.json');
-	const itemsDoc = readJson(itemsFile);
+	const itemsDoc = readJson<Envelope<Record<string, ItemTemplate>>>(itemsFile);
 	for (const id of badTpl) delete itemsDoc.data[id];
 	writeJson(itemsFile, itemsDoc);
 	console.log(`   items.json        -${badTpl.size}`);

@@ -162,8 +162,13 @@
 					{
 						"_id": "6993422c-8430-4627-ae6e-95ec3cb70594",
 						"_tpl": "544a11ac4bdc2d470e8b456a",
-						"parentId": "equipment",
-						"slotId": "SecuredContainer"
+						"parentId": "hideout",
+						"slotId": "hideout",
+						"location": {
+							"x": 6,
+							"y": 11,
+							"r": "Horizontal"
+						}
 					},
 					{
 						"_id": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
@@ -568,6 +573,29 @@
 							"y": 0,
 							"r": 0
 						},
+						"upd": {
+							"StackObjectsCount": 1
+						}
+					},
+					{
+						"_id": "eef1341e98742a2b272e7d98",
+						"_tpl": "5732ee6a24597719ae0c0281",
+						"parentId": "hideout",
+						"slotId": "hideout",
+						"location": {
+							"x": 0,
+							"y": 6,
+							"r": 0
+						},
+						"upd": {
+							"StackObjectsCount": 1
+						}
+					},
+					{
+						"_id": "92496e1cf6efa351349be9dc",
+						"_tpl": "5857a8bc2459772bad15db29",
+						"parentId": "equipment",
+						"slotId": "SecuredContainer",
 						"upd": {
 							"StackObjectsCount": 1
 						}

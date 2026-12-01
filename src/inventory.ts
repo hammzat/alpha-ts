@@ -1,38 +1,58 @@
-'use strict';
+import crypto from 'node:crypto';
 
-const crypto = require('crypto');
-const cfg = require('./config');
-const data = require('./data');
-const log = require('./log');
-const store = require('./profile');
+import cfg from './config.ts';
+import * as data from './data.ts';
+import * as log from './log.ts';
+import * as store from './profile.ts';
+import type {
+	ActionBody,
+	ActionHandler,
+	Envelope,
+	InventoryItem,
+	ItemLocation,
+	MovingResult,
+	Note
+} from './types.ts';
 
-function genId() {
+export function genId(): string {
 	return crypto.randomBytes(12).toString('hex');
 }
 
-function isRotated(loc) {
+function isRotated(loc: InventoryItem['location']): boolean {
 	if (!loc || typeof loc !== 'object') return false;
-	return loc.r === 1 || loc.r === 'Vertical' || loc.rotation === 1 || loc.rotation === 'Vertical';
+	const cell = loc as ItemLocation;
+	return cell.r === 1 || cell.r === 'Vertical' || cell.rotation === 1 || cell.rotation === 'Vertical';
+}
+
+export interface Size {
+	width: number;
+	height: number;
 }
 
 /**
  * Footprint of an item including the extra size its attachments add
  * (a long barrel or a stock makes a weapon occupy more cells).
  */
-function sizeOf(tpl, id, items) {
+export function sizeOf(tpl: string, id: string, items: InventoryItem[]): Size | null {
 	const base = data.item(tpl);
 	if (!base || !base._props) {
 		log.warn(`sizeOf: unknown template ${tpl}`);
 		return null;
 	}
-	let left = 0, right = 0, up = 0, down = 0;
-	const queue = [id];
-	const visited = new Set();
+	let left = 0;
+	let right = 0;
+	let up = 0;
+	let down = 0;
+	const queue: string[] = [id];
+	const visited = new Set<string>();
 	while (queue.length) {
-		const parent = queue.shift();
+		const parent = queue.shift()!;
 		if (visited.has(parent)) continue;
 		visited.add(parent);
-		let l = 0, r = 0, u = 0, d = 0;
+		let l = 0;
+		let r = 0;
+		let u = 0;
+		let d = 0;
 		for (const it of items) {
 			if (it.parentId !== parent) continue;
 			queue.push(it._id);
@@ -42,25 +62,28 @@ function sizeOf(tpl, id, items) {
 				continue;
 			}
 			const p = childTpl._props;
-			l = Math.max(l, p.ExtraSizeLeft || 0);
-			r = Math.max(r, p.ExtraSizeRight || 0);
-			u = Math.max(u, p.ExtraSizeUp || 0);
-			d = Math.max(d, p.ExtraSizeDown || 0);
+			l = Math.max(l, p.ExtraSizeLeft ?? 0);
+			r = Math.max(r, p.ExtraSizeRight ?? 0);
+			u = Math.max(u, p.ExtraSizeUp ?? 0);
+			d = Math.max(d, p.ExtraSizeDown ?? 0);
 		}
-		left += l; right += r; up += u; down += d;
+		left += l;
+		right += r;
+		up += u;
+		down += d;
 	}
 	return {
-		width: (base._props.Width || 1) + left + right,
-		height: (base._props.Height || 1) + up + down
+		width: (base._props.Width ?? 1) + left + right,
+		height: (base._props.Height ?? 1) + up + down
 	};
 }
 
 /** Occupancy map of the stash: 1 = taken. */
-function stashGrid() {
+export function stashGrid(): number[][] {
 	const inv = store.inventory();
 	const width = cfg.stash.width;
 	const height = cfg.stash.height;
-	const grid = Array.from({ length: height }, () => new Array(width).fill(0));
+	const grid: number[][] = Array.from({ length: height }, () => new Array<number>(width).fill(0));
 	for (const it of inv.items) {
 		if (it.parentId !== inv.stash || !it.location || typeof it.location !== 'object') continue;
 		const size = sizeOf(it._tpl, it._id, inv.items);
@@ -68,8 +91,9 @@ function stashGrid() {
 		const rotated = isRotated(it.location);
 		const w = rotated ? size.height : size.width;
 		const h = rotated ? size.width : size.height;
-		const x0 = it.location.x | 0;
-		const y0 = it.location.y | 0;
+		const cell = it.location as ItemLocation;
+		const x0 = cell.x | 0;
+		const y0 = cell.y | 0;
 		for (let y = y0; y < y0 + h; y++) {
 			if (y < 0 || y >= height) continue;
 			for (let x = x0; x < x0 + w; x++) {
@@ -81,7 +105,7 @@ function stashGrid() {
 	return grid;
 }
 
-function findFreeSlot(grid, w, h) {
+export function findFreeSlot(grid: number[][], w: number, h: number): { x: number; y: number } | null {
 	const rows = grid.length;
 	const cols = grid[0].length;
 	for (let y = 0; y + h <= rows; y++) {
@@ -89,7 +113,10 @@ function findFreeSlot(grid, w, h) {
 			let free = true;
 			for (let dy = 0; dy < h && free; dy++) {
 				for (let dx = 0; dx < w; dx++) {
-					if (grid[y + dy][x + dx]) { free = false; break; }
+					if (grid[y + dy][x + dx]) {
+						free = false;
+						break;
+					}
 				}
 			}
 			if (free) return { x, y };
@@ -98,18 +125,18 @@ function findFreeSlot(grid, w, h) {
 	return null;
 }
 
-function findItem(items, id) {
-	return items.find((it) => it._id === id) || null;
+function findItem(items: InventoryItem[], id: string | undefined): InventoryItem | null {
+	return items.find((it) => it._id === id) ?? null;
 }
 
 /** An item plus everything nested inside it. */
-function withDescendants(items, rootId) {
-	const ids = new Set([rootId]);
+function withDescendants(items: InventoryItem[], rootId: string): Set<string> {
+	const ids = new Set<string>([rootId]);
 	let grew = true;
 	while (grew) {
 		grew = false;
 		for (const it of items) {
-			if (!ids.has(it._id) && ids.has(it.parentId)) {
+			if (!ids.has(it._id) && it.parentId !== undefined && ids.has(it.parentId)) {
 				ids.add(it._id);
 				grew = true;
 			}
@@ -118,10 +145,18 @@ function withDescendants(items, rootId) {
 	return ids;
 }
 
-const actions = {
+/** profile.Notes.Notes, created if the profile has never held a note. */
+function noteList(): Note[] {
+	const profile = store.profile();
+	if (!profile.Notes || typeof profile.Notes !== 'object') profile.Notes = { Notes: [] };
+	if (!Array.isArray(profile.Notes.Notes)) profile.Notes.Notes = [];
+	return profile.Notes.Notes;
+}
+
+const actions: Record<string, ActionHandler> = {
 	Move(body) {
 		const item = findItem(store.inventory().items, body.item);
-		if (!item) return false;
+		if (!item || !body.to) return false;
 		item.parentId = body.to.id;
 		item.slotId = body.to.container;
 		if (body.to.location) {
@@ -134,6 +169,7 @@ const actions = {
 
 	Remove(body, out) {
 		const inv = store.inventory();
+		if (!body.item) return false;
 		const doomed = withDescendants(inv.items, body.item);
 		if (!doomed.size) return false;
 		for (const id of doomed) out.data.items.del.push({ _id: id });
@@ -144,13 +180,13 @@ const actions = {
 	Split(body, out) {
 		const items = store.inventory().items;
 		const source = findItem(items, body.item);
-		if (!source) return false;
-		source.upd = source.upd || {};
-		const have = source.upd.StackObjectsCount || 1;
-		const take = Math.min(body.count || 1, have);
+		if (!source || !body.container) return false;
+		source.upd = source.upd ?? {};
+		const have = source.upd.StackObjectsCount ?? 1;
+		const take = Math.min(body.count ?? 1, have);
 		source.upd.StackObjectsCount = have - take;
 
-		const fresh = {
+		const fresh: InventoryItem = {
 			_id: genId(),
 			_tpl: source._tpl,
 			parentId: body.container.id,
@@ -168,9 +204,9 @@ const actions = {
 		const target = findItem(inv.items, body.with);
 		const source = findItem(inv.items, body.item);
 		if (!target || !source) return false;
-		target.upd = target.upd || {};
-		const a = target.upd.StackObjectsCount || 1;
-		const b = (source.upd && source.upd.StackObjectsCount) || 1;
+		target.upd = target.upd ?? {};
+		const a = target.upd.StackObjectsCount ?? 1;
+		const b = source.upd?.StackObjectsCount ?? 1;
 		target.upd.StackObjectsCount = a + b;
 		out.data.items.del.push({ _id: source._id });
 		inv.items = inv.items.filter((it) => it._id !== source._id);
@@ -180,16 +216,16 @@ const actions = {
 	Fold(body) {
 		const item = findItem(store.inventory().items, body.item);
 		if (!item) return false;
-		item.upd = item.upd || {};
-		item.upd.Foldable = { Folded: body.value };
+		item.upd = item.upd ?? {};
+		item.upd.Foldable = { Folded: Boolean(body.value) };
 		return true;
 	},
 
 	Toggle(body) {
 		const item = findItem(store.inventory().items, body.item);
 		if (!item) return false;
-		item.upd = item.upd || {};
-		item.upd.Togglable = { On: body.value };
+		item.upd = item.upd ?? {};
+		item.upd.Togglable = { On: Boolean(body.value) };
 		return true;
 	},
 
@@ -198,14 +234,14 @@ const actions = {
 		const item = findItem(store.inventory().items, body.item);
 		const tpl = item ? item._tpl : body.item;
 		if (!tpl) return false;
-		profile.Encyclopedia = profile.Encyclopedia || {};
+		profile.Encyclopedia = profile.Encyclopedia ?? {};
 		profile.Encyclopedia[tpl] = true;
 		return true;
 	},
 
 	QuestAccept(body) {
 		const profile = store.profile();
-		profile.Quests = profile.Quests || [];
+		profile.Quests = profile.Quests ?? [];
 		// status: 1 unaccepted, 2 accepted, 3 failed, 4 completed
 		profile.Quests.push({
 			qid: String(body.qid),
@@ -224,10 +260,10 @@ const actions = {
 	 */
 	AddNote(body) {
 		const list = noteList();
-		const note = body.note || {};
+		const note = body.note ?? {};
 		list.push({
 			Time: Number(note.Time) || Math.floor(Date.now() / 1000),
-			Text: String(note.Text == null ? '' : note.Text)
+			Text: String(note.Text ?? '')
 		});
 		return true;
 	},
@@ -239,10 +275,10 @@ const actions = {
 			log.warn(`EditNote: no note at index ${body.index}`);
 			return false;
 		}
-		const note = body.note || {};
+		const note = body.note ?? {};
 		list[i] = {
 			Time: Number(note.Time) || list[i].Time,
-			Text: String(note.Text == null ? list[i].Text : note.Text)
+			Text: String(note.Text ?? list[i].Text)
 		};
 		return true;
 	},
@@ -260,7 +296,7 @@ const actions = {
 
 	TradingConfirm(body, out) {
 		if (body.type === 'sell_to_trader') {
-			return actions.Remove({ item: body.item_id }, out);
+			return actions.Remove({ Action: 'Remove', item: body.item_id }, out);
 		}
 		if (body.type !== 'buy_from_trader') {
 			log.unhandledAction(`TradingConfirm/${body.type}`, body);
@@ -272,7 +308,7 @@ const actions = {
 			log.warn(`TradingConfirm: no assort file for trader ${body.tid}`);
 			return false;
 		}
-		const assort = data.json(file).data.items;
+		const assort = data.json<Envelope<{ items: InventoryItem[] }>>(file).data.items;
 		const offer = assort.find((it) => it._id === body.item_id);
 		if (!offer) {
 			log.warn(`TradingConfirm: offer ${body.item_id} not sold by ${body.tid}`);
@@ -289,31 +325,31 @@ const actions = {
 		}
 
 		const inv = store.inventory();
-		const root = {
+		const root: InventoryItem = {
 			_id: genId(),
 			_tpl: offer._tpl,
 			parentId: inv.stash,
 			slotId: 'hideout',
 			location: { x: slot.x, y: slot.y, r: 0 },
-			upd: { StackObjectsCount: body.count || 1 }
+			upd: { StackObjectsCount: body.count ?? 1 }
 		};
 		inv.items.push(root);
 		out.data.items.new.push(root);
 
 		// Attachments come along, each keeping its own slot.
-		const queue = [[offer._id, root._id]];
+		const queue: Array<[string, string]> = [[offer._id, root._id]];
 		while (queue.length) {
-			const pair = queue.shift();
+			const [assortParent, ownParent] = queue.shift()!;
 			for (const child of assort) {
-				if (child.parentId !== pair[0]) continue;
-				const copy = {
+				if (child.parentId !== assortParent) continue;
+				const copy: InventoryItem = {
 					_id: genId(),
 					_tpl: child._tpl,
-					parentId: pair[1],
+					parentId: ownParent,
 					slotId: child.slotId
 				};
 				if (child.location) copy.location = child.location;
-				if (child.upd) copy.upd = JSON.parse(JSON.stringify(child.upd));
+				if (child.upd) copy.upd = structuredClone(child.upd);
 				inv.items.push(copy);
 				out.data.items.new.push(copy);
 				queue.push([child._id, copy._id]);
@@ -323,7 +359,7 @@ const actions = {
 	}
 };
 
-function emptyResult() {
+function emptyResult(): MovingResult {
 	return {
 		err: 0,
 		errmsg: null,
@@ -336,34 +372,26 @@ function emptyResult() {
 	};
 }
 
-/** profile.Notes.Notes, created if the profile has never held a note. */
-function noteList() {
-	const profile = store.profile();
-	if (!profile.Notes || typeof profile.Notes !== 'object') profile.Notes = {};
-	if (!Array.isArray(profile.Notes.Notes)) profile.Notes.Notes = [];
-	return profile.Notes.Notes;
-}
-
 /** Runs a /client/game/profile/items/moving batch, persisting once at the end. */
-function apply(requests) {
+export function apply(requests: ActionBody[] | null | undefined): MovingResult {
 	const out = emptyResult();
 	let dirty = false;
-	for (const body of requests || []) {
-		const action = body && body.Action;
-		const handler = Object.prototype.hasOwnProperty.call(actions, action) ? actions[action] : null;
+	for (const body of requests ?? []) {
+		const action = body?.Action;
+		const handler = action && Object.prototype.hasOwnProperty.call(actions, action)
+			? actions[action]
+			: null;
 		if (!handler) {
-			log.unhandledAction(action, body);
+			log.unhandledAction(String(action), body);
 			continue;
 		}
 		try {
 			if (handler(body, out) !== false) dirty = true;
 		} catch (err) {
-			log.error(`inventory action ${action} failed: ${err.stack}`);
-			out.data.badRequest.push({ index: 0, err: 1, errmsg: String(err.message) });
+			log.error(`inventory action ${action} failed: ${(err as Error).stack}`);
+			out.data.badRequest.push({ index: 0, err: 1, errmsg: String((err as Error).message) });
 		}
 	}
 	if (dirty) store.save();
 	return out;
 }
-
-module.exports = { apply, sizeOf, stashGrid, findFreeSlot, genId };

@@ -1,46 +1,57 @@
-'use strict';
-
 /**
  * Talks to a running alpha-ts the way the client does: zlib-deflated JSON in,
- * zlib-deflated JSON out. Run the server first, then:  node tools/smoke-test.js
+ * zlib-deflated JSON out. Run the server first, then:  npm test
  */
 
-const http = require('http');
-const zlib = require('zlib');
-const path = require('path');
+import http from 'node:http';
+import zlib from 'node:zlib';
+import type { IncomingHttpHeaders } from 'node:http';
 
-const cfg = require(path.join(__dirname, '..', 'src', 'config'));
+import cfg from '../src/config.ts';
+import type { Envelope, ItemTemplate } from '../src/types.ts';
 
 const HOST = cfg.host === '0.0.0.0' ? '127.0.0.1' : cfg.host;
 
-function request(method, url, payload) {
+interface Response {
+	status: number;
+	headers: IncomingHttpHeaders;
+	text: string;
+}
+
+function request(method: string, url: string, payload?: unknown): Promise<Response> {
 	return new Promise((resolve, reject) => {
-		const body = payload === undefined ? null : zlib.deflateSync(Buffer.from(JSON.stringify(payload), 'utf8'));
-		const req = http.request({
-			host: HOST,
-			port: cfg.port,
-			method,
-			path: url,
-			headers: Object.assign(
-				{ 'Content-Type': 'application/json' },
-				body ? { 'Content-Encoding': 'deflate', 'Content-Length': body.length } : {}
-			)
-		}, (res) => {
-			const chunks = [];
-			res.on('data', (c) => chunks.push(c));
-			res.on('end', () => {
-				const raw = Buffer.concat(chunks);
-				let text = '';
-				if (raw.length) {
-					try {
-						text = zlib.inflateSync(raw).toString('utf8');
-					} catch (err) {
-						text = raw.toString('utf8');
-					}
+		const body =
+			payload === undefined
+				? null
+				: zlib.deflateSync(Buffer.from(JSON.stringify(payload), 'utf8'));
+		const req = http.request(
+			{
+				host: HOST,
+				port: cfg.port,
+				method,
+				path: url,
+				headers: {
+					'Content-Type': 'application/json',
+					...(body ? { 'Content-Encoding': 'deflate', 'Content-Length': body.length } : {})
 				}
-				resolve({ status: res.statusCode, headers: res.headers, text });
-			});
-		});
+			},
+			(res) => {
+				const chunks: Buffer[] = [];
+				res.on('data', (c: Buffer) => chunks.push(c));
+				res.on('end', () => {
+					const raw = Buffer.concat(chunks);
+					let text = '';
+					if (raw.length) {
+						try {
+							text = zlib.inflateSync(raw).toString('utf8');
+						} catch {
+							text = raw.toString('utf8');
+						}
+					}
+					resolve({ status: res.statusCode ?? 0, headers: res.headers, text });
+				});
+			}
+		);
 		req.on('error', reject);
 		if (body) req.write(body);
 		req.end();
@@ -78,30 +89,30 @@ const GET_ROUTES = [
 	'/launcher/login'
 ];
 
-function check(url, res) {
+function check(url: string, res: Response): string | null {
 	if (res.status !== 200) return `HTTP ${res.status}`;
 	if (!res.text) return 'empty body';
 	if (url === '/') return null;
-	let doc;
+	let doc: Envelope;
 	try {
 		doc = JSON.parse(res.text);
-	} catch (err) {
+	} catch {
 		return `body is not JSON: ${res.text.slice(0, 80)}`;
 	}
 	if (doc.err !== 0) return `err=${doc.err} errmsg=${doc.errmsg}`;
 	return null;
 }
 
-async function main() {
+async function main(): Promise<void> {
 	let failed = 0;
 	let passed = 0;
 
 	for (const url of GET_ROUTES) {
-		let res;
+		let res: Response;
 		try {
 			res = await request('GET', url);
 		} catch (err) {
-			console.log(`FAIL  ${url}  (${err.message})`);
+			console.log(`FAIL  ${url}  (${(err as Error).message})`);
 			failed++;
 			continue;
 		}
@@ -140,7 +151,7 @@ async function main() {
 
 	// Big payloads are the ones EmuTarkov corrupted; confirm the body survives.
 	const items = await request('GET', '/client/items');
-	const parsedItems = JSON.parse(items.text);
+	const parsedItems = JSON.parse(items.text) as Envelope<Record<string, ItemTemplate>>;
 	const count = Object.keys(parsedItems.data).length;
 	if (count < 500) {
 		console.log(`FAIL  /client/items returned only ${count} templates`);
@@ -155,12 +166,12 @@ async function main() {
 	const startedAt = Date.now();
 	const notifier = await request('GET', '/push/notifier/get/alpha-ts');
 	const held = Math.round((Date.now() - startedAt) / 1000);
-	const problems = [];
+	const problems: string[] = [];
 	if (notifier.status !== 200) problems.push(`HTTP ${notifier.status}`);
 	if (notifier.headers['content-encoding']) problems.push('must not be compressed');
 	try {
 		JSON.parse(notifier.text);
-	} catch (err) {
+	} catch {
 		problems.push(`body is not JSON: ${JSON.stringify(notifier.text.slice(0, 40))}`);
 	}
 	if (problems.length) {

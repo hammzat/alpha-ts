@@ -1,5 +1,4 @@
 @echo off
 cd /d "%~dp0"
-title Alpha Tarkov Server
-node server.js
-pause
+wscript server-hidden.vbs
+echo server started hidden - logs in logslpha-ts.log

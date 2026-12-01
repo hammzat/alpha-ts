@@ -1,5 +1,5 @@
 @echo off
 cd /d "%~dp0"
-start "Alpha Tarkov Server" cmd /k node server.js
-timeout /t 2 /nobreak >nul
-node tools\launch-client.js
+wscript server-hidden.vbs
+timeout /t 3 /nobreak >nul
+node tools\launch-client.ts

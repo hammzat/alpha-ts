@@ -936,11 +936,6 @@
         "ShortName": "KX3",
         "Description": "The Noveske KX3 Flash Hider, aka the Burning Pig, is designed to increase reliability in short-barreled members of AR-15 family by increasing back pressure and directing the muzzle blast forward of the shooter. Although originally designed for short-barreled AR-15s, it will work on any barrel length, and have since been introduced for a variety of mounts. This particular KX3 may be used on 5.56mm barrels with 1/2x28 threading. \\n"
       },
-      "node_56ea70acd2720b844b8b4594": {
-        "Name": "Hensoldt FF 3-12x56 scope",
-        "ShortName": "FF 3-12",
-        "Description": "Hensoldt FF 3-12x56 telescopic sight was developed to deliver maximum performance and high adjustment ranges while maintaining a short optical system. With increased transparency in the blue spectral range and adjustable reticle light it is particularly comfortable under low-light conditions. The FF version of the scope has the reticle placed in the first image plane, thus, the reticle pattern is also magnified when the magnification is changed. This makes it possible to determine the distance using the MIL-DOT without having to calculate."
-      },
       "node_56ea7165d2720b6e518b4583": {
         "Name": "Badger Ordnance Tactical Charging Handle Latch ",
         "ShortName": "BOTL",
@@ -1746,11 +1741,6 @@
         "Name": "B-8 mount",
         "ShortName": "B-8",
         "Description": "B-8 rail mount is installed on Yarygin pistol (MR-443 Grach and its civilian version MR-446 Viking) for use with additional attachments, e.g. 2KS Klesch Mini tactical laser flashlight."
-      },
-      "node_576fd4ec2459777f0b518431": {
-        "Name": "Zenit-Belomo PSO 1M2-1 4x24 scope",
-        "ShortName": "PSO 1M2-1",
-        "Description": "Military grade sniper optical scope PSO 1M2-1, manufactured by Zenit-Belomo. This optical scope is designed for precision sight fire with Special Sniper Rifle (VSS) and Dragunov Sniper Rifle (SVD) on the variety of targets with 4x magnification and 6 degree FOV."
       },
       "node_577d128124597739d65d0e56": {
         "Name": "Burris FastFire Weaver Base",

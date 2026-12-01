@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Starts the game client the way eft_launcher.exe would, minus the launcher.
  *
@@ -15,21 +13,21 @@
  *    PlayCommand)
  */
 
-const fs = require('fs');
-const path = require('path');
-const { spawn } = require('child_process');
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
 
-const cfg = require(path.join(__dirname, '..', 'src', 'config'));
+import cfg from '../src/config.ts';
 
 const LOGIN_ARG = 'bC5vLmcuaS5u';
 const EXE_NAME = 'Escape from Tarkov Alpha.exe';
 
-function fail(msg) {
+function fail(msg: string): never {
 	console.error(`error: ${msg}`);
 	process.exit(1);
 }
 
-function main() {
+function main(): void {
 	const clientDir = cfg.clientDir;
 	if (!clientDir) {
 		fail('set "clientDir" in config.json to the folder holding "Escape from Tarkov Alpha.exe"');
@@ -40,10 +38,10 @@ function main() {
 		fail(`client not found: ${exe}`);
 	}
 
-	const account = cfg.account || {};
+	const account = cfg.account ?? {};
 	const loginData = JSON.stringify({
-		email: account.email || 'alpha@tarkov.local',
-		password: account.password || 'alpha',
+		email: account.email ?? 'alpha@tarkov.local',
+		password: account.password ?? 'alpha',
 		toggle: false
 	});
 	const encoded = Buffer.from(loginData, 'utf8').toString('base64');

@@ -7237,7 +7237,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000015,
+        "SpeedRetardation": 1.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -7410,7 +7410,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000023,
+        "SpeedRetardation": 2.3e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -7719,7 +7719,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000023,
+        "SpeedRetardation": 2.3e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -11451,7 +11451,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000015,
+        "SpeedRetardation": 1.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -12263,7 +12263,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -12337,7 +12337,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -12411,7 +12411,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": true,
         "TracerColor": "tracerRed",
         "TracerDistance": 0.1
@@ -12485,7 +12485,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -12559,7 +12559,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -12633,7 +12633,7 @@
         "FragmentationChance": 0.003,
         "BallisticCoeficient": 0.29,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -12707,7 +12707,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -12781,7 +12781,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -12855,7 +12855,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -13178,7 +13178,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00005,
+        "SpeedRetardation": 5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -13466,7 +13466,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00005,
+        "SpeedRetardation": 5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -13540,7 +13540,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00005,
+        "SpeedRetardation": 5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -13614,7 +13614,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00005,
+        "SpeedRetardation": 5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -13821,7 +13821,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00005,
+        "SpeedRetardation": 5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -13895,7 +13895,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00005,
+        "SpeedRetardation": 5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -13969,7 +13969,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00005,
+        "SpeedRetardation": 5e-05,
         "Tracer": true,
         "TracerColor": "tracerRed",
         "TracerDistance": 0.5
@@ -14163,7 +14163,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": true,
         "TracerColor": "tracerRed",
         "TracerDistance": 0.5
@@ -14375,7 +14375,7 @@
         "FragmentationChance": 0.03,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.000025,
+        "SpeedRetardation": 2.5e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -15285,7 +15285,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -15359,7 +15359,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -15440,7 +15440,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -15514,7 +15514,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -15602,7 +15602,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -15683,7 +15683,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": true,
         "TracerColor": "tracerRed",
         "TracerDistance": 0.5
@@ -15764,7 +15764,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -15845,7 +15845,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -15926,7 +15926,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -16007,7 +16007,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -16088,7 +16088,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -16169,7 +16169,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -16250,7 +16250,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -16331,7 +16331,7 @@
         "FragmentationChance": 0.02,
         "BallisticCoeficient": 1,
         "Deterioration": 1,
-        "SpeedRetardation": 0.00007,
+        "SpeedRetardation": 7e-05,
         "Tracer": false,
         "TracerColor": false,
         "TracerDistance": 0
@@ -32432,7 +32432,7 @@
         "aimingSensitivity": 0.2,
         "SightModesCount": 1
       },
-      "_proto": "56ea70acd2720b844b8b4594"
+      "_proto": "544a3d0a4bdc2d1b388b4567"
     },
     "57c69dd424597774c03b7bbc": {
       "_id": "57c69dd424597774c03b7bbc",

@@ -740,3 +740,236 @@
 [2026-12-01 20:26:36] REQ   GET /client/game/keepalive
 [2026-12-01 20:27:06] REQ   GET /client/game/keepalive
 [2026-12-01 20:27:36] REQ   GET /client/game/keepalive
+[2026-12-01 20:28:06] REQ   GET /client/game/keepalive
+[2026-12-01 20:28:58] INFO  Alpha Tarkov Server (alpha-ts)
+[2026-12-01 20:28:58] INFO  target client   : Escape From Tarkov Alpha 0.1.0.1191
+[2026-12-01 20:28:58] INFO  listening       : http://127.0.0.1:1337
+[2026-12-01 20:28:58] INFO  taxonomy        : 115
+[2026-12-01 20:28:58] INFO  item templates  : 533
+[2026-12-01 20:28:58] INFO  stash grid      : 10 x 66
+[2026-12-01 20:28:58] INFO  profile         : Dead (5c71b934354682353958e983)
+[2026-12-01 20:28:58] INFO  profile file    : D:\projects\alpha-ts\profiles\profile.json
+[2026-12-01 20:28:58] INFO  waiting for the client ...
+[2026-12-01 20:29:05] REQ   GET /
+[2026-12-01 20:29:05] REQ   GET /client/game/version/validate
+[2026-12-01 20:29:05] REQ   GET /client/game/login
+[2026-12-01 20:29:05] REQ   GET /client/game/keepalive
+[2026-12-01 20:29:05] REQ   GET /client/game/profile/list
+[2026-12-01 20:29:05] REQ   GET /client/game/profile/select
+[2026-12-01 20:29:05] REQ   GET /client/profile/status
+[2026-12-01 20:29:05] REQ   GET /client/items
+[2026-12-01 20:29:05] REQ   GET /client/items/characteristics
+[2026-12-01 20:29:05] REQ   GET /client/globals
+[2026-12-01 20:29:05] REQ   GET /client/locations
+[2026-12-01 20:29:05] REQ   GET /client/handbook/templates
+[2026-12-01 20:29:05] REQ   GET /client/quest/list
+[2026-12-01 20:29:05] REQ   GET /client/game/bot/generate
+[2026-12-01 20:29:05] REQ   GET /client/server/list
+[2026-12-01 20:29:05] REQ   GET /client/trading/api/getTradersList
+[2026-12-01 20:29:05] REQ   GET /client/weather
+[2026-12-01 20:29:05] REQ   GET /client/weather2
+[2026-12-01 20:29:05] REQ   GET /client/languages
+[2026-12-01 20:29:05] REQ   GET /client/locale/en
+[2026-12-01 20:29:05] REQ   GET /client/menu/locale/en
+[2026-12-01 20:29:05] REQ   GET /client/friend/list
+[2026-12-01 20:29:05] REQ   GET /client/friend/request/list/inbox
+[2026-12-01 20:29:05] REQ   GET /client/mail/dialog/list
+[2026-12-01 20:29:05] REQ   GET /client/trading/api/getTrader/ItemTrader
+[2026-12-01 20:29:05] REQ   GET /client/trading/api/getTraderAssort/ItemTrader_2
+[2026-12-01 20:29:05] REQ   GET /client/trading/api/getUserAssortPrice/trader/ItemTrader_2
+[2026-12-01 20:29:05] REQ   GET /launcher/login
+[2026-12-01 20:29:05] REQ   POST /client/game/profile/items/moving
+[2026-12-01 20:29:05] REQ   GET /client/this/does/not/exist
+[2026-12-01 20:29:05] WARN  unhandled endpoint: GET /client/this/does/not/exist
+[2026-12-01 20:29:05] REQ   GET /client/items
+[2026-12-01 20:29:05] REQ   GET /push/notifier/get/alpha-ts
+[2026-12-01 20:29:06] REQ   GET /client/game/keepalive
+[2026-12-01 20:29:21] REQ   POST /client/game/profile/save
+[2026-12-01 20:29:21] WARN  profile/save: no profile in the body, nothing stored
+[2026-12-01 20:29:36] REQ   GET /client/game/keepalive
+[2026-12-01 20:30:06] REQ   GET /client/game/keepalive
+[2026-12-01 20:30:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:31:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:31:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:32:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:32:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:33:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:33:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:34:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:34:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:35:02] INFO  Alpha Tarkov Server (alpha-ts)
+[2026-12-01 20:35:02] INFO  target client   : Escape From Tarkov Alpha 0.1.0.1191
+[2026-12-01 20:35:02] INFO  listening       : http://127.0.0.1:1337
+[2026-12-01 20:35:02] INFO  taxonomy        : 115
+[2026-12-01 20:35:02] INFO  item templates  : 533
+[2026-12-01 20:35:02] INFO  stash grid      : 10 x 66
+[2026-12-01 20:35:02] INFO  profile         : Dead (5c71b934354682353958e983)
+[2026-12-01 20:35:02] INFO  profile file    : D:\projects\alpha-ts\profiles\profile.json
+[2026-12-01 20:35:02] INFO  waiting for the client ...
+[2026-12-01 20:35:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:35:23] INFO  Alpha Tarkov Server (alpha-ts)
+[2026-12-01 20:35:23] INFO  target client   : Escape From Tarkov Alpha 0.1.0.1191
+[2026-12-01 20:35:23] INFO  listening       : http://127.0.0.1:1337
+[2026-12-01 20:35:23] INFO  taxonomy        : 115
+[2026-12-01 20:35:23] INFO  item templates  : 533
+[2026-12-01 20:35:23] INFO  stash grid      : 10 x 66
+[2026-12-01 20:35:23] INFO  profile         : Dead (5c71b934354682353958e983)
+[2026-12-01 20:35:23] INFO  profile file    : D:\projects\alpha-ts\profiles\profile.json
+[2026-12-01 20:35:23] INFO  waiting for the client ...
+[2026-12-01 20:35:30] REQ   GET /
+[2026-12-01 20:35:30] REQ   GET /client/game/version/validate
+[2026-12-01 20:35:30] REQ   GET /client/game/login
+[2026-12-01 20:35:30] REQ   GET /client/game/keepalive
+[2026-12-01 20:35:30] REQ   GET /client/game/profile/list
+[2026-12-01 20:35:30] REQ   GET /client/game/profile/select
+[2026-12-01 20:35:30] REQ   GET /client/profile/status
+[2026-12-01 20:35:30] REQ   GET /client/items
+[2026-12-01 20:35:30] REQ   GET /client/items/characteristics
+[2026-12-01 20:35:30] REQ   GET /client/globals
+[2026-12-01 20:35:30] REQ   GET /client/locations
+[2026-12-01 20:35:30] REQ   GET /client/handbook/templates
+[2026-12-01 20:35:30] REQ   GET /client/quest/list
+[2026-12-01 20:35:30] REQ   GET /client/game/bot/generate
+[2026-12-01 20:35:30] REQ   GET /client/server/list
+[2026-12-01 20:35:30] REQ   GET /client/trading/api/getTradersList
+[2026-12-01 20:35:30] REQ   GET /client/weather
+[2026-12-01 20:35:30] REQ   GET /client/weather2
+[2026-12-01 20:35:30] REQ   GET /client/languages
+[2026-12-01 20:35:30] REQ   GET /client/locale/en
+[2026-12-01 20:35:30] REQ   GET /client/menu/locale/en
+[2026-12-01 20:35:30] REQ   GET /client/friend/list
+[2026-12-01 20:35:30] REQ   GET /client/friend/request/list/inbox
+[2026-12-01 20:35:30] REQ   GET /client/mail/dialog/list
+[2026-12-01 20:35:30] REQ   GET /client/trading/api/getTrader/ItemTrader
+[2026-12-01 20:35:30] REQ   GET /client/trading/api/getTraderAssort/ItemTrader_2
+[2026-12-01 20:35:30] REQ   GET /client/trading/api/getUserAssortPrice/trader/ItemTrader_2
+[2026-12-01 20:35:30] REQ   GET /launcher/login
+[2026-12-01 20:35:30] REQ   POST /client/game/profile/items/moving
+[2026-12-01 20:35:30] REQ   GET /client/this/does/not/exist
+[2026-12-01 20:35:30] WARN  unhandled endpoint: GET /client/this/does/not/exist
+[2026-12-01 20:35:30] REQ   GET /client/items
+[2026-12-01 20:35:30] REQ   GET /push/notifier/get/alpha-ts
+[2026-12-01 20:35:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:36:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:36:27] INFO  Alpha Tarkov Server (alpha-ts)
+[2026-12-01 20:36:27] INFO  target client   : Escape From Tarkov Alpha 0.1.0.1191
+[2026-12-01 20:36:27] INFO  listening       : http://127.0.0.1:1337
+[2026-12-01 20:36:27] INFO  taxonomy        : 115
+[2026-12-01 20:36:27] INFO  item templates  : 533
+[2026-12-01 20:36:27] INFO  stash grid      : 10 x 66
+[2026-12-01 20:36:27] INFO  profile         : Dead (5c71b934354682353958e983)
+[2026-12-01 20:36:27] INFO  profile file    : D:\projects\alpha-ts\profiles\profile.json
+[2026-12-01 20:36:27] INFO  waiting for the client ...
+[2026-12-01 20:36:36] REQ   GET /
+[2026-12-01 20:36:36] REQ   GET /client/game/version/validate
+[2026-12-01 20:36:36] REQ   GET /client/game/login
+[2026-12-01 20:36:36] REQ   GET /client/game/keepalive
+[2026-12-01 20:36:36] REQ   GET /client/game/profile/list
+[2026-12-01 20:36:36] REQ   GET /client/game/profile/select
+[2026-12-01 20:36:36] REQ   GET /client/profile/status
+[2026-12-01 20:36:36] REQ   GET /client/items
+[2026-12-01 20:36:36] REQ   GET /client/items/characteristics
+[2026-12-01 20:36:36] REQ   GET /client/globals
+[2026-12-01 20:36:36] REQ   GET /client/locations
+[2026-12-01 20:36:36] REQ   GET /client/handbook/templates
+[2026-12-01 20:36:36] REQ   GET /client/quest/list
+[2026-12-01 20:36:36] REQ   GET /client/game/bot/generate
+[2026-12-01 20:36:36] REQ   GET /client/server/list
+[2026-12-01 20:36:36] REQ   GET /client/trading/api/getTradersList
+[2026-12-01 20:36:36] REQ   GET /client/weather
+[2026-12-01 20:36:36] REQ   GET /client/weather2
+[2026-12-01 20:36:36] REQ   GET /client/languages
+[2026-12-01 20:36:36] REQ   GET /client/locale/en
+[2026-12-01 20:36:36] REQ   GET /client/menu/locale/en
+[2026-12-01 20:36:36] REQ   GET /client/friend/list
+[2026-12-01 20:36:36] REQ   GET /client/friend/request/list/inbox
+[2026-12-01 20:36:36] REQ   GET /client/mail/dialog/list
+[2026-12-01 20:36:36] REQ   GET /client/trading/api/getTrader/ItemTrader
+[2026-12-01 20:36:36] REQ   GET /client/trading/api/getTraderAssort/ItemTrader_2
+[2026-12-01 20:36:36] REQ   GET /client/trading/api/getUserAssortPrice/trader/ItemTrader_2
+[2026-12-01 20:36:36] REQ   GET /launcher/login
+[2026-12-01 20:36:36] REQ   POST /client/game/profile/items/moving
+[2026-12-01 20:36:36] REQ   GET /client/this/does/not/exist
+[2026-12-01 20:36:36] WARN  unhandled endpoint: GET /client/this/does/not/exist
+[2026-12-01 20:36:36] REQ   GET /client/items
+[2026-12-01 20:36:36] REQ   GET /push/notifier/get/alpha-ts
+[2026-12-01 20:36:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:36:51] REQ   GET /client/locations
+[2026-12-01 20:37:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:37:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:38:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:38:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:39:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:39:37] REQ   GET /client/game/keepalive
+[2026-12-01 20:39:58] REQ   GET /
+[2026-12-01 20:40:07] REQ   GET /client/game/keepalive
+[2026-12-01 20:40:38] REQ   GET /client/game/keepalive
+[2026-12-01 20:41:08] REQ   GET /client/game/keepalive
+[2026-12-01 20:41:38] REQ   GET /client/game/keepalive
+[2026-12-01 20:42:08] REQ   GET /client/game/keepalive
+[2026-12-01 20:42:38] REQ   GET /client/game/keepalive
+[2026-12-01 20:43:08] REQ   GET /client/game/keepalive
+[2026-12-01 20:43:38] REQ   GET /client/game/keepalive
+[2026-12-01 20:44:08] REQ   GET /client/game/keepalive
+[2026-12-01 20:44:38] REQ   GET /client/game/keepalive
+[2026-12-01 20:45:08] REQ   GET /client/game/keepalive
+[2026-12-01 20:45:38] REQ   GET /client/game/keepalive
+[2026-12-01 20:46:08] REQ   GET /client/game/keepalive
+[2026-12-01 20:46:38] REQ   GET /client/game/keepalive
+[2026-12-01 20:47:08] REQ   GET /client/game/keepalive
+[2026-12-01 20:47:39] REQ   GET /client/game/keepalive
+[2026-12-01 20:48:09] REQ   GET /client/game/keepalive
+[2026-12-01 20:48:39] REQ   GET /client/game/keepalive
+[2026-12-01 20:49:09] REQ   GET /client/game/keepalive
+[2026-12-01 20:49:39] REQ   GET /client/game/keepalive
+[2026-12-01 20:50:09] REQ   GET /client/game/keepalive
+[2026-12-01 20:50:39] REQ   GET /client/game/keepalive
+[2026-12-01 20:51:09] REQ   GET /client/game/keepalive
+[2026-12-01 20:51:35] REQ   POST /client/game/version/validate
+[2026-12-01 20:51:35] REQ   POST /client/game/login
+[2026-12-01 20:51:37] REQ   GET /client/items
+[2026-12-01 20:51:39] REQ   GET /client/items/characteristics
+[2026-12-01 20:51:39] REQ   GET /client/globals
+[2026-12-01 20:51:39] REQ   GET /client/game/profile/list
+[2026-12-01 20:51:39] REQ   GET /client/game/keepalive
+[2026-12-01 20:51:39] REQ   GET /client/locale/En
+[2026-12-01 20:51:39] REQ   GET /client/locations
+[2026-12-01 20:51:39] REQ   POST /client/game/profile/select
+[2026-12-01 20:51:39] REQ   GET /client/weather2
+[2026-12-01 20:51:39] REQ   GET /client/profile/status
+[2026-12-01 20:51:39] REQ   POST /client/quest/list
+[2026-12-01 20:51:39] REQ   GET /push/notifier/get/alpha-ts
+[2026-12-01 20:51:41] REQ   GET /client/trading/api/getTradersList
+[2026-12-01 20:51:42] REQ   GET /client/trading/api/getTraderAssort/ItemTrader_2
+[2026-12-01 20:51:42] REQ   GET /client/trading/api/getUserAssortPrice/trader/ItemTrader_2
+[2026-12-01 20:51:57] REQ   POST /client/game/profile/items/moving
+[2026-12-01 20:51:57] REQ   GET /client/trading/api/getTraderAssort/ItemTrader_2
+[2026-12-01 20:51:57] REQ   GET /client/trading/api/getUserAssortPrice/trader/ItemTrader_2
+[2026-12-01 20:52:05] REQ   GET /client/game/keepalive
+[2026-12-01 20:52:06] REQ   GET /client/trading/api/getTraderAssort/ItemTrader_6
+[2026-12-01 20:52:06] REQ   GET /client/trading/api/getUserAssortPrice/trader/ItemTrader_6
+[2026-12-01 20:52:09] REQ   GET /client/game/keepalive
+[2026-12-01 20:52:16] REQ   POST /client/game/profile/items/moving
+[2026-12-01 20:52:16] REQ   GET /client/trading/api/getTraderAssort/ItemTrader_6
+[2026-12-01 20:52:16] REQ   GET /client/trading/api/getUserAssortPrice/trader/ItemTrader_6
+[2026-12-01 20:52:35] REQ   GET /client/game/keepalive
+[2026-12-01 20:52:39] REQ   GET /client/game/keepalive
+[2026-12-01 20:53:05] REQ   GET /client/game/keepalive
+[2026-12-01 20:53:09] REQ   GET /client/game/keepalive
+[2026-12-01 20:53:16] REQ   POST /client/game/profile/items/moving
+[2026-12-01 20:53:35] REQ   GET /client/game/keepalive
+[2026-12-01 20:53:39] REQ   GET /client/game/keepalive
+[2026-12-01 20:54:05] REQ   GET /client/game/keepalive
+[2026-12-01 20:54:09] REQ   GET /client/game/keepalive
+[2026-12-01 20:54:17] REQ   POST /client/match/group/status
+[2026-12-01 20:54:17] WARN  unhandled endpoint: POST /client/match/group/status
+[2026-12-01 20:54:18] REQ   GET /client/match/group/exit_from_menu
+[2026-12-01 20:54:18] WARN  unhandled endpoint: GET /client/match/group/exit_from_menu
+[2026-12-01 20:54:35] REQ   GET /client/game/keepalive
+[2026-12-01 20:54:39] REQ   GET /client/game/keepalive
+[2026-12-01 20:55:05] REQ   GET /client/game/keepalive
+[2026-12-01 20:55:09] REQ   GET /client/game/keepalive
+[2026-12-01 20:55:35] REQ   GET /client/game/keepalive
+[2026-12-01 20:55:40] REQ   GET /client/game/keepalive
+[2026-12-01 20:56:05] REQ   GET /client/game/keepalive
+[2026-12-01 20:56:10] REQ   GET /client/game/keepalive

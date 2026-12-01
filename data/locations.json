@@ -13,7 +13,7 @@
         "Description": "An abandoned factory complex. Tight corridors, close quarters, no way out but through.",
         "Scene": {
           "path": "maps/factory_preset.bundle",
-          "rcid": "factory.ScenesPreset.asset"
+          "rcid": "assets/content/locations/_presets/factory.scenespreset.asset"
         },
         "Area": 0,
         "RequiredPlayerLevel": 0,
@@ -99,7 +99,7 @@
         "Description": "Dense forest west of Tarkov. Wide, quiet, and easy to get lost in.",
         "Scene": {
           "path": "maps/woods_preset.bundle",
-          "rcid": ""
+          "rcid": "assets/content/locations/_presets/woods.scenespreset.asset"
         },
         "Area": 0,
         "RequiredPlayerLevel": 0,

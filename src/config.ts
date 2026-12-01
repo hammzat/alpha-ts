@@ -1,9 +1,9 @@
-'use strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
-const fs = require('fs');
-const path = require('path');
+import type { Config } from './types.ts';
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..');
 const CONFIG_PATH = path.join(ROOT, 'config.json');
 
 const DEFAULTS = {
@@ -26,19 +26,23 @@ const DEFAULTS = {
 	deadFileRedirect: 'http://prod.escapefromtarkov.com'
 };
 
-function load() {
-	let user = {};
+function load(): Config {
+	let user: Partial<Config> = {};
 	try {
 		user = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 	} catch (err) {
-		if (err.code !== 'ENOENT') {
-			throw new Error(`config.json is not valid JSON: ${err.message}`);
+		if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
+			throw new Error(`config.json is not valid JSON: ${(err as Error).message}`);
 		}
 	}
-	return Object.assign({}, DEFAULTS, user, {
-		stash: Object.assign({}, DEFAULTS.stash, user.stash || {}),
+	return {
+		...DEFAULTS,
+		...user,
+		stash: { ...DEFAULTS.stash, ...(user.stash ?? {}) },
 		ROOT
-	});
+	};
 }
 
-module.exports = load();
+const cfg = load();
+
+export default cfg;

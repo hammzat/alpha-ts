@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Points the game client at this server by rewriting BackendUrl in the
  * client's own client.config.json. The original is kept as
@@ -9,12 +7,12 @@
  * IPv6 ::1 first, which a server bound to 127.0.0.1 never answers.
  */
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
 
-const cfg = require(path.join(__dirname, '..', 'src', 'config'));
+import cfg from '../src/config.ts';
 
-function main() {
+function main(): void {
 	if (!cfg.clientDir) {
 		console.error('error: set "clientDir" in config.json first');
 		process.exit(1);
@@ -32,10 +30,10 @@ function main() {
 		console.log(`backup : ${backup}`);
 	}
 
-	const host = (cfg.host === '0.0.0.0' || cfg.host === '::') ? '127.0.0.1' : cfg.host;
+	const host = cfg.host === '0.0.0.0' || cfg.host === '::' ? '127.0.0.1' : cfg.host;
 	const url = `http://${host}:${cfg.port}`;
 
-	const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+	const doc = JSON.parse(fs.readFileSync(file, 'utf8')) as { BackendUrl?: string };
 	const before = doc.BackendUrl;
 	doc.BackendUrl = url;
 	fs.writeFileSync(file, JSON.stringify(doc, null, 2), 'utf8');

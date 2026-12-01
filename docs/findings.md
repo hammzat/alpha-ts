@@ -589,3 +589,62 @@ is present verbatim in `develop_preset.bundle`. Three candidates are in
 The empty case is the documented fallback in `_E003` and needs no name at all;
 it is only safe where the bundle holds a single asset, which is true of
 `woods_preset`, `factory_preset` and `develop_preset` but not `customs_preset`.
+
+## `rcid` — resolved
+
+The three-way experiment came back from a live session: **Develop, Customs and
+Factory all loaded and were played through**, Woods did not. So both non-empty
+formats work — the bundle's container path and the bare asset name plus
+`.asset` — and the empty one does not. Its failure says exactly why:
+
+```
+Can't fix assetName:maps/woods_preset
+Can't load asset:'maps/woods_preset' from bundle:'maps/woods_preset.bundle'
+```
+
+Given no `rcid`, the scene-preset loader derives a name from the bundle path
+(`maps/woods_preset.bundle` minus its extension) and looks for an asset called
+that. Nothing is ever named after its own bundle here, so this path has no
+usable fallback at all — unlike `_E003` (`-.cs:1989`), which falls back to
+`SameNameAsset ?? Assets[0]`. Two different loaders, two different rules; the
+preset path is the stricter one.
+
+`locations.json` now uses the container path for all four maps, verified
+present in each bundle's own string table:
+
+```
+assets/content/locations/_presets/factory.scenespreset.asset
+assets/content/locations/_presets/bigmap.scenespreset.asset
+assets/content/locations/_presets/woods.scenespreset.asset
+assets/content/locations/_presets/develop.scenespreset.asset
+```
+
+Two observations from those raids. Static loot spawns even though `Loot`,
+`waves` and `SpawnAreas` are all served empty — it lives in the scenes
+themselves, not in the location data. And the client throws
+`IndexOutOfRangeException` from `Door`:
+
+```
+at UnityEngine.AnimationCurve.get_Item (Int32 index)
+at Door+.MoveNext ()
+```
+
+an `AnimationCurve` indexed past its last keyframe, on a curve that has none.
+That is the alpha's own asset data, nothing the server feeds it.
+
+## Why the server is TypeScript
+
+Four of the nine defects above are the same mistake: a field the client
+enumerates arrived missing, became `null`, and took down whatever read it
+first — `ItemPresets`, `quest/list`'s `Templates`, and the location
+collections. The client never guards any of them.
+
+`src/types.ts` encodes the recovered contract, and marks every such field
+required, so omitting one is a compile error instead of a crash in the game.
+`Rules` is a union of the three enum names rather than a string, and the
+comments carry the client's line numbers next to the field they constrain.
+
+Node 23.6+ strips types and runs `.ts` directly, so this costs no build step
+and no runtime dependency; `tsconfig.json` sets `erasableSyntaxOnly`, which
+makes the syntax that type stripping cannot handle (`enum`, `namespace`,
+parameter properties) a compile error too.

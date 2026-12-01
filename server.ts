@@ -1,25 +1,25 @@
-'use strict';
+import http from 'node:http';
+import zlib from 'node:zlib';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 
-const http = require('http');
-const zlib = require('zlib');
-
-const cfg = require('./src/config');
-const log = require('./src/log');
-const data = require('./src/data');
-const store = require('./src/profile');
-const routes = require('./src/routes');
+import cfg from './src/config.ts';
+import * as log from './src/log.ts';
+import * as data from './src/data.ts';
+import * as store from './src/profile.ts';
+import * as routes from './src/routes.ts';
+import type { PlainResponse } from './src/types.ts';
 
 /**
  * The client sends zlib-deflated JSON. EmuTarkov inflated every TCP chunk on
  * its own, so any request larger than one chunk arrived corrupted - here the
  * whole body is collected first, then inflated once.
  */
-function decodeBody(buf) {
+function decodeBody(buf: Buffer): string {
 	if (!buf || !buf.length) return '';
 	for (const inflate of [zlib.inflateSync, zlib.inflateRawSync, zlib.gunzipSync]) {
 		try {
 			return inflate(buf).toString('utf8');
-		} catch (err) {
+		} catch {
 			// try the next encoding
 		}
 	}
@@ -31,12 +31,12 @@ function decodeBody(buf) {
  * inflates before parsing. The notifier channel is the one exception: its
  * message pump reads the body as text and hands it straight to the JSON
  * parser, so a deflated payload arrives as the zlib header and produces
- *   notification manager received message: x...
+ *   notification manager received message: x...
  *   notification parse exception: : Illegal JSON sequence
  * Hence `plain`.
  */
-function send(res, payload, plain) {
-	const headers = {
+function send(res: ServerResponse, payload: string, plain?: boolean): void {
+	const headers: Record<string, string | number> = {
 		// text/plain is what the client was shipped against; it parses the
 		// body itself and does not look at the type.
 		'Content-Type': 'text/plain',
@@ -65,14 +65,22 @@ function send(res, payload, plain) {
 	});
 }
 
-function handle(req, res, text) {
-	const url = req.url.split('?')[0];
+function isPlain(result: unknown): result is PlainResponse {
+	return (
+		typeof result === 'object' &&
+		result !== null &&
+		typeof (result as PlainResponse).plain === 'string'
+	);
+}
 
-	let body = null;
+function handle(req: IncomingMessage, res: ServerResponse, text: string): void {
+	const url = (req.url ?? '/').split('?')[0];
+
+	let body: unknown = null;
 	if (text) {
 		try {
 			body = JSON.parse(text);
-		} catch (err) {
+		} catch {
 			// Not every request carries JSON; handlers that need it check.
 		}
 	}
@@ -81,10 +89,16 @@ function handle(req, res, text) {
 
 	let result;
 	try {
-		result = routes.dispatch({ url, rawUrl: req.url, method: req.method, body, text });
+		result = routes.dispatch({
+			url,
+			rawUrl: req.url ?? '/',
+			method: req.method ?? 'GET',
+			body,
+			text
+		});
 	} catch (err) {
-		log.error(`${url} failed: ${err.stack}`);
-		send(res, JSON.stringify({ err: 1, errmsg: String(err.message), data: null }));
+		log.error(`${url} failed: ${(err as Error).stack}`);
+		send(res, JSON.stringify({ err: 1, errmsg: String((err as Error).message), data: null }));
 		return;
 	}
 
@@ -96,14 +110,14 @@ function handle(req, res, text) {
 
 	if (result === undefined) {
 		// Logged once into logs/unhandled.log so a session leaves a to-do list.
-		log.unhandledRoute(req.method, url);
+		log.unhandledRoute(req.method ?? 'GET', url);
 		result = { err: 0, errmsg: null, data: null };
 	}
 
 	// A handler returns { plain: text } for the one channel that must not be
 	// compressed; see send(). `holdMs` keeps a long poll open instead of
 	// answering at once, so the client does not re-poll in a tight loop.
-	if (result && typeof result === 'object' && typeof result.plain === 'string') {
+	if (isPlain(result)) {
 		if (result.holdMs) {
 			const timer = setTimeout(() => send(res, result.plain, true), result.holdMs);
 			res.on('close', () => clearTimeout(timer));
@@ -117,14 +131,14 @@ function handle(req, res, text) {
 }
 
 const server = http.createServer((req, res) => {
-	const chunks = [];
-	req.on('data', (chunk) => chunks.push(chunk));
+	const chunks: Buffer[] = [];
+	req.on('data', (chunk: Buffer) => chunks.push(chunk));
 	req.on('error', (err) => log.error(`request stream error on ${req.url}: ${err.message}`));
 	req.on('end', () => {
 		try {
 			handle(req, res, decodeBody(Buffer.concat(chunks)));
 		} catch (err) {
-			log.error(`unhandled failure on ${req.url}: ${err.stack}`);
+			log.error(`unhandled failure on ${req.url}: ${(err as Error).stack}`);
 			if (!res.headersSent) {
 				res.writeHead(500);
 				res.end();
@@ -133,7 +147,7 @@ const server = http.createServer((req, res) => {
 	});
 });
 
-server.on('error', (err) => {
+server.on('error', (err: NodeJS.ErrnoException) => {
 	if (err.code === 'EADDRINUSE') {
 		log.error(`port ${cfg.port} is already taken - another server instance is probably running.`);
 	} else {
@@ -142,7 +156,7 @@ server.on('error', (err) => {
 	process.exit(1);
 });
 
-function main() {
+function main(): void {
 	if (process.argv.includes('--reset-profile')) {
 		store.reset();
 	}
@@ -153,12 +167,12 @@ function main() {
 
 	server.listen(cfg.port, cfg.host, () => {
 		log.info('Alpha Tarkov Server (alpha-ts)');
-		log.info(`target client   : Escape From Tarkov Alpha 0.1.0.1191`);
+		log.info('target client   : Escape From Tarkov Alpha 0.1.0.1191');
 		log.info(`listening       : http://${cfg.host}:${cfg.port}`);
 		log.info(`taxonomy        : ${cfg.taxonomy}`);
 		log.info(`item templates  : ${itemCount}`);
 		log.info(`stash grid      : ${cfg.stash.width} x ${cfg.stash.height}`);
-		log.info(`profile         : ${profile.Info && profile.Info.Nickname} (${profile._id})`);
+		log.info(`profile         : ${profile.Info?.Nickname} (${profile._id})`);
 		log.info(`profile file    : ${store.PROFILE_FILE}`);
 		log.info('waiting for the client ...');
 	});
