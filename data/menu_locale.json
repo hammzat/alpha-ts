@@ -28,7 +28,11 @@
       "Looting Experience - Items (15)": "Looted items (15)",
       "Looting Experience - Items (20)": "Looted items (20)",
       "Looting Experience - Items (40)": "Looted items (40)",
-      "Looting Experience - Breached doors (10)": "Breached doors (10)"
+      "Looting Experience - Breached doors (10)": "Breached doors (10)",
+      "An abandoned factory complex. Tight corridors, close quarters, no way out but through.": "An abandoned factory complex. Tight corridors, close quarters, no way out but through.",
+      "The customs terminal on the road out of Tarkov, and the industrial yards that grew up around it. TerraGroup moved its cargo through here, which is why the checkpoints went up and why everyone with a rifle wants the road. Open ground, long sightlines, and the only way west.": "The customs terminal on the road out of Tarkov, and the industrial yards that grew up around it. TerraGroup moved its cargo through here, which is why the checkpoints went up and why everyone with a rifle wants the road. Open ground, long sightlines, and the only way west.",
+      "The forest west of Tarkov, wrapped around an abandoned sawmill. Wide, quiet and almost featureless, which cuts both ways: cover is everywhere, and so is everybody else. Nothing here stops a bullet except trees.": "The forest west of Tarkov, wrapped around an abandoned sawmill. Wide, quiet and almost featureless, which cuts both ways: cover is everywhere, and so is everybody else. Nothing here stops a bullet except trees.",
+      "A developer test scene left in the build. Two sub-scenes, nothing much in them, and the fastest map in the game to load - which makes it the place to check whether raids work at all.": "A developer test scene left in the build. Two sub-scenes, nothing much in them, and the fastest map in the game to load - which makes it the place to check whether raids work at all."
     }
   },
   "crc": 0

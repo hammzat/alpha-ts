@@ -14,7 +14,8 @@
     "setup-client": "node tools/setup-client.ts",
     "launch": "node tools/launch-client.ts",
     "check-bundles": "node tools/check-bundles.ts",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "check-locale": "node tools/check-locale.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

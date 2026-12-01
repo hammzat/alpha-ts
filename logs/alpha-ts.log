@@ -1228,3 +1228,58 @@
 [2026-12-01 21:26:57] REQ   GET /client/trading/api/getUserAssortPrice/trader/54cb50c76803fa8b248b4571
 [2026-12-01 21:26:57] REQ   POST /client/game/profile/items/moving
 [2026-12-01 21:26:57] WARN  buy_from_trader: 9 999 900 RUB needed, 246 500 RUB on hand
+[2026-12-01 21:28:05] INFO  Alpha Tarkov Server (alpha-ts)
+[2026-12-01 21:28:05] INFO  target client   : Escape From Tarkov Alpha 0.1.0.1191
+[2026-12-01 21:28:05] INFO  listening       : http://127.0.0.1:1337
+[2026-12-01 21:28:05] INFO  taxonomy        : 115
+[2026-12-01 21:28:05] INFO  item templates  : 533
+[2026-12-01 21:28:05] INFO  stash grid      : 10 x 66
+[2026-12-01 21:28:05] INFO  profile         : Dead (5c71b934354682353958e983)
+[2026-12-01 21:28:05] INFO  profile file    : D:\projects\alpha-ts\profiles\profile.json
+[2026-12-01 21:28:05] INFO  waiting for the client ...
+[2026-12-01 21:28:09] REQ   GET /
+[2026-12-01 21:28:09] REQ   GET /client/game/version/validate
+[2026-12-01 21:28:09] REQ   GET /client/game/login
+[2026-12-01 21:28:09] REQ   GET /client/game/keepalive
+[2026-12-01 21:28:09] REQ   GET /client/game/profile/list
+[2026-12-01 21:28:09] REQ   GET /client/game/profile/select
+[2026-12-01 21:28:09] REQ   GET /client/profile/status
+[2026-12-01 21:28:09] REQ   GET /client/items
+[2026-12-01 21:28:09] REQ   GET /client/items/characteristics
+[2026-12-01 21:28:09] REQ   GET /client/globals
+[2026-12-01 21:28:09] REQ   GET /client/locations
+[2026-12-01 21:28:09] REQ   GET /client/handbook/templates
+[2026-12-01 21:28:09] REQ   GET /client/quest/list
+[2026-12-01 21:28:09] REQ   GET /client/game/bot/generate
+[2026-12-01 21:28:09] REQ   GET /client/server/list
+[2026-12-01 21:28:09] REQ   GET /client/trading/api/getTradersList
+[2026-12-01 21:28:09] REQ   GET /client/weather
+[2026-12-01 21:28:09] REQ   GET /client/weather2
+[2026-12-01 21:28:09] REQ   GET /client/languages
+[2026-12-01 21:28:09] REQ   GET /client/locale/en
+[2026-12-01 21:28:09] REQ   GET /client/menu/locale/en
+[2026-12-01 21:28:09] REQ   GET /client/friend/list
+[2026-12-01 21:28:09] REQ   GET /client/friend/request/list/inbox
+[2026-12-01 21:28:09] REQ   GET /client/mail/dialog/list
+[2026-12-01 21:28:09] REQ   GET /client/trading/api/getTrader/54cb50c76803fa8b248b4571
+[2026-12-01 21:28:09] REQ   GET /client/trading/api/getTraderAssort/54cb57776803fa99248b456e
+[2026-12-01 21:28:09] INFO  assort/54cb57776803fa99248b456e.json: 79 offers priced, 0 unpriced and 2 currency removed
+[2026-12-01 21:28:09] REQ   GET /launcher/login
+[2026-12-01 21:28:09] REQ   POST /client/game/profile/items/moving
+[2026-12-01 21:28:09] REQ   GET /client/this/does/not/exist
+[2026-12-01 21:28:09] WARN  unhandled endpoint: GET /client/this/does/not/exist
+[2026-12-01 21:28:09] REQ   GET /client/items
+[2026-12-01 21:28:09] REQ   GET /push/notifier/get/alpha-ts
+[2026-12-01 21:28:24] REQ   GET /client/trading/api/getTraderAssort/54cb50c76803fa8b248b4571
+[2026-12-01 21:28:24] INFO  assort/54cb50c76803fa8b248b4571.json: 79 offers priced, 1 unpriced and 1 currency removed
+[2026-12-01 21:28:24] REQ   GET /client/trading/api/getUserAssortPrice/trader/54cb50c76803fa8b248b4571
+[2026-12-01 21:28:24] REQ   POST /client/game/profile/items/moving
+[2026-12-01 21:28:24] WARN  buy_from_trader: 9 999 900 RUB needed, 250 000 RUB on hand
+[2026-12-01 21:28:24] REQ   POST /client/game/profile/save
+[2026-12-01 21:28:24] WARN  profile/save: no profile in the body, nothing stored
+[2026-12-01 21:31:52] REQ   GET /client/locale/En
+[2026-12-01 21:31:52] REQ   GET /client/menu/locale/En
+[2026-12-01 21:33:22] REQ   GET /client/locale/En
+[2026-12-01 21:33:22] REQ   GET /client/menu/locale/En
+[2026-12-01 21:33:46] REQ   GET /client/locale/En
+[2026-12-01 21:33:46] REQ   GET /client/menu/locale/En

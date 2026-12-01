@@ -228,6 +228,68 @@ async function main(): Promise<void> {
 	}
 
 
+	// --- localization ------------------------------------------------------
+	// The client writes "InvalidLocaleOrStringId; id = Woods" whenever a
+	// lookup misses, which is how these gaps were found in the first place
+	// (tools/check-locale.ts reads that log). These two checks are the same
+	// audit against the current data rather than a past session, so a trader
+	// or a map added later cannot quietly go unnamed.
+	const menuDoc = JSON.parse(
+		(await request('GET', '/client/menu/locale/En')).text
+	) as Envelope<{ menu: Record<string, string> }>;
+	const localeDoc = JSON.parse((await request('GET', '/client/locale/En')).text) as Envelope<
+		Record<string, Record<string, Record<string, string>>>
+	>;
+	const menuKeys = new Set(Object.keys(menuDoc.data.menu ?? {}));
+
+	const locations = JSON.parse((await request('GET', '/client/locations')).text) as Envelope<{
+		locations: Record<string, { Name: string; Description: string }>;
+	}>;
+	const nameless: string[] = [];
+	for (const [id, loc] of Object.entries(locations.data.locations)) {
+		// The client uses the field's own value as the string id, the way
+		// EmuTarkov's menu table maps "NEXT" to "NEXT".
+		for (const field of ['Name', 'Description'] as const) {
+			if (!menuKeys.has(loc[field])) nameless.push(`${loc.Name || id}.${field}`);
+		}
+		if (!localeDoc.data.locations?.[`node_${id}`]) {
+			nameless.push(`${loc.Name || id} (no locale entry)`);
+		}
+	}
+	if (nameless.length) {
+		console.log(`FAIL  unlocalized map text: ${nameless.join(', ')}`);
+		failed++;
+	} else {
+		const count = Object.keys(locations.data.locations).length;
+		console.log(`ok    all ${count} maps have a localized name and description`);
+		passed++;
+	}
+
+	const traders = JSON.parse(
+		(await request('GET', '/client/trading/api/getTradersList')).text
+	) as Envelope<Array<{ _id: string }>>;
+	const unnamed: string[] = [];
+	for (const trader of traders.data) {
+		const entry = localeDoc.data.trading?.[`node_${trader._id}`];
+		if (!entry) {
+			unnamed.push(`${trader._id} (missing)`);
+			continue;
+		}
+		for (const field of ['Nickname', 'FullName', 'Location', 'Description']) {
+			if (!entry[field]) unnamed.push(`${trader._id}.${field}`);
+		}
+	}
+	if (unnamed.length) {
+		console.log(`FAIL  unlocalized traders: ${unnamed.join(', ')}`);
+		failed++;
+	} else {
+		const names = traders.data
+			.map((t) => localeDoc.data.trading[`node_${t._id}`].Nickname)
+			.join(', ');
+		console.log(`ok    all ${traders.data.length} traders named: ${names}`);
+		passed++;
+	}
+
 	console.log(`\n${passed} passed, ${failed} failed`);
 	process.exit(failed ? 1 : 0);
 }

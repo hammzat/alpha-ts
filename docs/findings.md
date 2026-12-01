@@ -781,3 +781,62 @@ rather than paid in part.
 The starting profile held 1337 roubles, which was fine while everything cost
 one. It now holds 250 000 across five stacks, in `data/list.json` as well as
 in the live save, so `npm run reset` gives a playable profile too.
+
+## The client dictates its own localization to-do list
+
+Every failed lookup is written to the Unity log with the exact id it wanted:
+
+```
+InvalidLocaleOrStringId; id = Woods, locale = En
+InvalidLocaleOrStringId; id = 5857a8bc2459772bad15db29 ShortName, locale = En
+```
+
+So the log is a to-do list, and `tools/check-locale.ts` turns it into one: it
+reads `output_log.txt`, collects the ids, and asks the running server whether
+each one resolves now. One session's log gave 58 distinct misses.
+
+Two things that list made clear:
+
+**The string id is the English text.** `"NEXT": "NEXT"` in EmuTarkov's menu
+table is not a placeholder, it is the design - the key is the source string and
+the value is what the game shows. That is why `{0} Beta version` can be mapped
+to something else entirely, and why a miss is harmless to look at: the client
+falls back to printing the id, which is already readable English. It is also
+why a location's `Name` and `Description` are themselves string ids: the
+client takes the field's value and looks *that* up.
+
+**A raid warning has to keep the typo.** The client asks for
+
+```
+When you leave the raid you can't get anything and also receieve Left the
+Action exit status.
+```
+
+and `receieve` is BSG's own slip. The key has to match it exactly; the
+correction belongs in the value, where it is what the player actually reads.
+I had first written the key with the typo fixed, so the lookup missed and the
+player kept seeing the misspelling - the one place the correction could not
+land.
+
+Three ids can never resolve and are reported separately rather than counted
+as failures. The client composes them out of live numbers:
+
+```
+<color=#949286>current:</color> 94 516
+```
+
+The id differs every raid, so no table can hold it.
+
+The audit now also runs against the current data instead of a past log, as two
+smoke tests: every map must have a localized name and description, and every
+trader a Nickname, FullName, Location and Description. A map or trader added
+later cannot quietly go unnamed.
+
+### The group endpoints were never implemented by anyone
+
+`Error updating group list:` - with nothing after the colon - comes from
+`POST /client/match/group/status`, which EmuTarkov does not answer either; the
+message is empty because the client has nothing to report. The flow carries on
+regardless (`Open screen: MatchMakerAcceptScreen` follows it), so for a
+single-player offline raid it costs nothing. Recovering the DTO needs the
+client assemblies, and guessing at it risks the raid path that works today.
