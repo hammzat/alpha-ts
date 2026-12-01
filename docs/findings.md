@@ -733,3 +733,51 @@ The client runs three different things through the locale, and logs
   "you … also receieve Left the Action exit status" is corrected in passing.
   These moved out of a literal in `routes.ts` into `data/menu_locale.json`;
   the file is the list of every string a real session asked for.
+
+## There was no economy
+
+EmuTarkov's trading was decorative in three separate ways, and they covered
+for each other well enough that it looked like it worked:
+
+1. Every `barter_scheme` entry in every assortment asked for **1 rouble** —
+   not a price, a placeholder.
+2. Nothing was ever charged. `TradingConfirm` placed the goods in the stash
+   and left the money alone.
+3. The sell prices it shipped (`prices/<trader>.json`) were keyed by the
+   **item ids of the starting profile**, so a rifle carried out of a raid was
+   worth nothing: its id had not existed when the file was written.
+
+The prices are in the client's own data, in two places that disagree:
+
+| source | an AK-74 |
+| --- | --- |
+| `_props.CreditsPrice` | 18 100 |
+| handbook `Price` | 212 898 |
+
+`CreditsPrice` is the trader price and the handbook is a flea-market style
+figure, so `src/economy.ts` prefers the first and falls back to the second.
+394 of the 533 templates carry a `CreditsPrice` and 396 appear in the
+handbook; the 100 with neither are category nodes (`Knife`, `Backpack`) that
+are never sold. Traders pay 40% of what they ask.
+
+Nothing in `data/` was rewritten for this. Assortments are served with their
+`barter_scheme` filled in on the way out, and what a trader will pay is worked
+out from the player's actual inventory each time the client asks — which is
+the only way an item picked up in a raid can have a price.
+
+Two things fell out of doing it:
+
+**Traders were selling money.** The cheapest offer in Prapor's assortment was
+one rouble, for one rouble. Currency templates are now taken off the shelf,
+along with any offer that has no price at all — an offer with no
+`barter_scheme` entry cannot be bought, so leaving it on display is just a
+button that does nothing.
+
+**Roubles stack to 50 000 a cell** in this build (`StackMaxSize`), so a payout
+tops up the stacks that are there and then takes further cells, instead of
+writing one impossible stack. A payout that cannot fit is refused outright
+rather than paid in part.
+
+The starting profile held 1337 roubles, which was fine while everything cost
+one. It now holds 250 000 across five stacks, in `data/list.json` as well as
+in the live save, so `npm run reset` gives a playable profile too.

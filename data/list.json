@@ -1,1362 +1,1418 @@
 {
-	"err": 0,
-	"errmsg": null,
-	"data": [
-		{
-			"_id": "5c71b934354682353958e983",
-			"aid": "5c71b934354682353958e983",
-			"int_id": 1339,
-			"Info": {
-				"Nickname": "Dead",
-				"Side": 1,
-				"Experience": 0,
-				"RegistrationDate": 0
-			},
-			"Customization": {
-				"Head": {
-					"path": "assets/content/characters/character/prefabs/wild_head_1.bundle",
-					"rcid": null
-				},
-				"Body": {
-					"path": "assets/content/characters/character/prefabs/wild_body_1.bundle",
-					"rcid": ""
-				},
-				"Feet": {
-					"path": "assets/content/characters/character/prefabs/wild_feet_1.bundle",
-					"rcid": null
-				},
-				"Hands": {
-					"path": "assets/content/hands/wild/wild_body_1_firsthands.bundle",
-					"rcid": null
-				}
-			},
-			"Health": {
-				"HealthSeed": 1337,
-				"HydrationLimitedValue": {
-					"MaxTopThreshold": 100,
-					"MinTopThreshold": 0,
-					"CurrAndMaxValue": {
-						"CurrentValue": 100,
-						"MaxValue": 100
-					}
-				},
-				"EnergyLimitedValue": {
-					"MaxTopThreshold": 100,
-					"MinTopThreshold": 0,
-					"CurrAndMaxValue": {
-						"CurrentValue": 100,
-						"MaxValue": 100
-					}
-				},
-				"BodyPartsHealth": {
-					"Head": {
-						"MaxTopThreshold": 100,
-						"MinTopThreshold": 0,
-						"CurrAndMaxValue": {
-							"CurrentValue": 100,
-							"MaxValue": 100
-						}
-					},
-					"Chest": {
-						"MaxTopThreshold": 100,
-						"MinTopThreshold": 0,
-						"CurrAndMaxValue": {
-							"CurrentValue": 100,
-							"MaxValue": 100
-						}
-					},
-					"Stomach": {
-						"MaxTopThreshold": 100,
-						"MinTopThreshold": 0,
-						"CurrAndMaxValue": {
-							"CurrentValue": 100,
-							"MaxValue": 100
-						}
-					},
-					"LeftArm": {
-						"MaxTopThreshold": 100,
-						"MinTopThreshold": 0,
-						"CurrAndMaxValue": {
-							"CurrentValue": 100,
-							"MaxValue": 100
-						}
-					},
-					"RightArm": {
-						"MaxTopThreshold": 100,
-						"MinTopThreshold": 0,
-						"CurrAndMaxValue": {
-							"CurrentValue": 100,
-							"MaxValue": 100
-						}
-					},
-					"LeftLeg": {
-						"MaxTopThreshold": 100,
-						"MinTopThreshold": 0,
-						"CurrAndMaxValue": {
-							"CurrentValue": 100,
-							"MaxValue": 100
-						}
-					},
-					"RightLeg": {
-						"MaxTopThreshold": 100,
-						"MinTopThreshold": 0,
-						"CurrAndMaxValue": {
-							"CurrentValue": 100,
-							"MaxValue": 100
-						}
-					}
-				},
-				"DestroyedParts": [],
-				"EffectInfoList": [],
-				"StimulatorInfoList": [],
-				"DamageCoefficient": 0.03,
-				"isAlive": true
-			},
-			"Inventory": {
-				"items": [
-					{
-						"_id": "equipment",
-						"_tpl": "55d7217a4bdc2d86028b456d"
-					},
-					{
-						"_id": "hideout",
-						"_tpl": "566abbc34bdc2d92178b4576"
-					},
-					{
-						"_id": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
-						"_tpl": "5644bd2b4bdc2d3b4c8b4572",
-						"parentId": "equipment",
-						"slotId": "FirstPrimaryWeapon",
-						"upd": {
-							"durability": 0.95
-						}
-					},
-					{
-						"_id": "whatever_random_id",
-						"_tpl": "54491bb74bdc2d09088b4567",
-						"parentId": "equipment",
-						"slotId": "Scabbard"
-					},
-					{
-						"_id": "347d2348-7d7f-4448-a2b6-6963a7045250",
-						"_tpl": "5645bc214bdc2d363b8b4571",
-						"parentId": "equipment",
-						"slotId": "Helm"
-					},
-					{
-						"_id": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
-						"_tpl": "5648a69d4bdc2ded0b8b457b",
-						"parentId": "equipment",
-						"slotId": "TacticalVest"
-					},
-					{
-						"_id": "6993422c-8430-4627-ae6e-95ec3cb70594",
-						"_tpl": "544a11ac4bdc2d470e8b456a",
-						"parentId": "equipment",
-						"slotId": "SecuredContainer"
-					},
-					{
-						"_id": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"_tpl": "545cdae64bdc2d39198b4568",
-						"parentId": "equipment",
-						"slotId": "Backpack"
-					},
-					{
-						"_id": "7626b915-63ae-42a0-a412-54760031a944",
-						"_tpl": "5648a7494bdc2d9d488b4583",
-						"parentId": "equipment",
-						"slotId": "ArmorVest"
-					},
-					{
-						"_id": "test_pockets",
-						"_tpl": "557ffd194bdc2d28148b457f",
-						"parentId": "equipment",
-						"slotId": "Pockets"
-					},
-					{
-						"_id": "7813040e-4284-40b1-98fe-6425f9bcd1b0",
-						"_tpl": "5648b0744bdc2d363b8b4578",
-						"parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
-						"slotId": "mod_handguard"
-					},
-					{
-						"_id": "fb239f51-b191-47e0-9462-3bbc78b3814c",
-						"_tpl": "5649aa744bdc2ded0b8b457e",
-						"parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
-						"slotId": "mod_muzzle"
-					},
-					{
-						"_id": "2d9ac12e-73a9-42c3-966a-6337ccca8d33",
-						"_tpl": "5649ad3f4bdc2df8348b4585",
-						"parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
-						"slotId": "mod_pistol_grip"
-					},
-					{
-						"_id": "ea3e4562-a6ec-4b28-b180-18df6a577528",
-						"_tpl": "5649af094bdc2df8348b4586",
-						"parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
-						"slotId": "mod_reciever"
-					},
-					{
-						"_id": "404cfdc8-831d-4433-b683-c38922bd548f",
-						"_tpl": "5649b0544bdc2d1b2b8b458a",
-						"parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
-						"slotId": "mod_sight_rear"
-					},
-					{
-						"_id": "488109c6-db3c-41c2-91ee-8f2d38f602a7",
-						"_tpl": "5649b1c04bdc2d16268b457c",
-						"parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
-						"slotId": "mod_stock"
-					},
-					{
-						"_id": "079b03d1-bfb2-4155-a2fb-77d9ca6bf3c7",
-						"_tpl": "564ca99c4bdc2d16268b4589",
-						"parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
-						"slotId": "1",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "b4ce98f5-e59d-4771-859d-01eae105e384",
-						"_tpl": "55d480c04bdc2d1d4e8b456a",
-						"parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
-						"slotId": "2",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "ea52e6df-019e-4a88-bfbc-6e2368d3527d",
-						"_tpl": "5448c12b4bdc2d02308b456f",
-						"parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
-						"slotId": "3",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "372914e2-126c-4e58-bce0-1638d2d575cd",
-						"_tpl": "55d4837c4bdc2d1d4e8b456c",
-						"parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
-						"slotId": "4",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "17e33460-73d8-4d9f-a2f2-4cb16b66d397",
-						"_tpl": "5449016a4bdc2d6f028b456f",
-						"parentId": "hideout",
-						"slotId": "hideout",
-						"location": {
-							"x": 2,
-							"y": 6,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 1337
-						}
-					},
-					{
-						"_id": "ffb49b23-ab0c-4953-9be2-378fa649e6e0",
-						"_tpl": "560d657b4bdc2da74d8b4572",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 4,
-							"y": 5,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "59cb4b36-6cdf-4b0f-a23b-a14202301d3f",
-						"_tpl": "544fb37f4bdc2dee738b4567",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 4,
-							"y": 4,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "ee72da12-2d39-4fa4-9ecc-0b20d6fc8b64",
-						"_tpl": "544fb25a4bdc2dfb738b4567",
-						"parentId": "hideout",
-						"slotId": "hideout",
-						"location": {
-							"x": 4,
-							"y": 4,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "e31da7b5-7b6a-43d1-a801-06a22aa9e933",
-						"_tpl": "544fb5454bdc2df8738b456a",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 3,
-							"y": 4,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "ea30d614-945e-47e2-89f0-a97dc1369047",
-						"_tpl": "5649b2314bdc2d79388b4576",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 1,
-							"y": 5,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "6d466a85-8573-4059-add5-a97d146d3b23",
-						"_tpl": "56083a334bdc2dc8488b4571",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 0,
-							"y": 5,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "3e52c785-84f5-4f1e-a44a-889b88e13e75",
-						"_tpl": "5649a2464bdc2d91118b45a8",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 3,
-							"y": 5,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "41b1f39f-799a-4db1-a5ba-aae8cdae56bd",
-						"_tpl": "5448be9a4bdc2dfd2f8b456a",
-						"parentId": "test_pockets",
-						"slotId": "pocket1",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "05919825-368f-4ede-91ee-36b95540369d",
-						"_tpl": "5448ff904bdc2d6f028b456e",
-						"parentId": "test_pockets",
-						"slotId": "pocket4",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						}
-					},
-					{
-						"_id": "51f334bc-9ac2-469a-aa51-a50288ea9b53",
-						"_tpl": "5656d7c34bdc2d9d198b4587",
-						"parentId": "372914e2-126c-4e58-bce0-1638d2d575cd",
-						"slotId": "cartridges",
-						"upd": {
-							"StackObjectsCount": 10
-						}
-					},
-					{
-						"_id": "1552325239234786128",
-						"_tpl": "55d447bb4bdc2d892f8b456f",
-						"parentId": "hideout",
-						"slotId": "hideout",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": 0
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "1552325253579294059",
-						"_tpl": "55d447bb4bdc2d892f8b456f",
-						"parentId": "1552325274677705461",
-						"slotId": "mod_barrel",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": 0
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "1552325274677705461",
-						"_tpl": "5580223e4bdc2d1c128b457f",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 0,
-							"y": 3,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "1552325277937915700",
-						"_tpl": "55801eed4bdc2d89578b4588",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "1552325300787269393",
-						"_tpl": "56dff4a2d2720bbd668b456a",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 1,
-							"y": 2,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 100
-						}
-					},
-					{
-						"_id": "1552325325884255175",
-						"_tpl": "55d480c04bdc2d1d4e8b456a",
-						"parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
-						"slotId": "5",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "1552325333676044481",
-						"_tpl": "55d7217a4bdc2d86028b456d",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 2,
-							"y": 2,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "155232537012367876",
-						"_tpl": "560d5e524bdc2d25448b4571",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 0,
-							"y": 2,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 100
-						}
-					},
-					{
-						"_id": "1552325383693859437",
-						"_tpl": "560d61e84bdc2da74d8b4571",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 3,
-							"y": 2,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 20
-						}
-					},
-					{
-						"_id": "1552325387101862360",
-						"_tpl": "5580169d4bdc2d9d138b4585",
-						"parentId": "hideout",
-						"slotId": "hideout",
-						"location": {
-							"x": 2,
-							"y": 3,
-							"r": 0
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "1552325437576710811",
-						"_tpl": "5751961124597720a13989a7",
-						"parentId": "6993422c-8430-4627-ae6e-95ec3cb70594",
-						"slotId": "main",
-						"location": {
-							"x": 0,
-							"y": 0,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "1552325447728375882",
-						"_tpl": "57cd379a24597778e7682ecf",
-						"parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
-						"slotId": "main",
-						"location": {
-							"x": 0,
-							"y": 4,
-							"r": "Vertical"
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					},
-					{
-						"_id": "1552326496487242440",
-						"_tpl": "5448bd6b4bdc2dfc2f8b4569",
-						"parentId": "hideout",
-						"slotId": "hideout",
-						"location": {
-							"x": 5,
-							"y": 0,
-							"r": 0
-						},
-						"upd": {
-							"StackObjectsCount": 1
-						}
-					}
-				],
-				"equipment": "equipment",
-				"stash": "hideout",
-				"fastPanel": {
-					"Item5": "41b1f39f-799a-4db1-a5ba-aae8cdae56bd",
-					"Item6": "05919825-368f-4ede-91ee-36b95540369d"
-				}
-			},
-			"Skills": {
-				"Common": [
-					{
-						"Id": "Endurance",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Strength",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Vitality",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Health",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "StressResistance",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Metabolism",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Immunity",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Perception",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Intellect",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Attention",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Charisma",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Memory",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Pistol",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Revolver",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "SMG",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Assault",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Shotgun",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Sniper",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "LMG",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "HMG",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Launcher",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "AttachedLauncher",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Throwing",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Melee",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "DMR",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "DrawMaster",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "AimMaster",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "RecoilControl",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "TroubleShooting",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Sniping",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "CovertMovement",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "ProneMovement",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "FirstAid",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "FieldMedicine",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "LightVests",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "HeavyVests",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "WeaponModding",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "AdvancedModding",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "NightOps",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "SilentOps",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Lockpicking",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Search",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "WeaponTreatment",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Freetrading",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Auctions",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Cleanoperations",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Barter",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Shadowconnections",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "Taskperformance",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "BearAssaultoperations",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "BearAuthority",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "BearAksystems",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "BearHeavycaliber",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					},
-					{
-						"Id": "BearRawpower",
-						"Progress": 0,
-						"MaxAchieved": 0,
-						"LastAccess": 0
-					}
-				],
-				"Mastering": [],
-				"Points": 0
-			},
-			"Stats": {
-				"Common": {
-					"matches": 0,
-					"exp": 0,
-					"averageLifeTime": 0,
-					"online": 0,
-					"kills": 0,
-					"survived": 0,
-					"mia": 0,
-					"kia": 0,
-					"left": 0,
-					"ML": 1
-				},
-				"Pmc": {
-					"matches": 0,
-					"exp": 0,
-					"averageLifeTime": 0,
-					"online": 0,
-					"kills": 0,
-					"survived": 0,
-					"mia": 0,
-					"kia": 0,
-					"left": 0,
-					"ML": 1
-				},
-				"Savage": {
-					"matches": 0,
-					"exp": 0,
-					"averageLifeTime": 0,
-					"online": 0,
-					"kills": 0,
-					"survived": 0,
-					"mia": 0,
-					"kia": 0,
-					"left": 0,
-					"ML": 1
-				},
-				"BaseStats": [
-					{
-						"Caption": "registrationDate",
-						"Value": 0,
-						"Type": "Date"
-					},
-					{
-						"Caption": "lastSession",
-						"Value": 0,
-						"Type": "DateTime"
-					},
-					{
-						"Caption": "survClass",
-						"Value": "Doctor",
-						"Type": "SurvivorClass"
-					},
-					{
-						"Caption": "expKill",
-						"Value": 15670,
-						"Type": "Experience"
-					},
-					{
-						"Caption": "expLoot",
-						"Value": 6780,
-						"Type": "Experience"
-					},
-					{
-						"Caption": "expHeal",
-						"Value": 56780,
-						"Type": "Experience"
-					},
-					{
-						"Caption": "expSurvive",
-						"Value": 56780,
-						"Type": "Experience"
-					}
-				],
-				"OtherStats": [
-					{
-						"Caption": "bloodLost",
-						"Value": 56780,
-						"Type": "Litres"
-					},
-					{
-						"Caption": "bodypartsLost",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "hpHealed",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "fractures",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "contusions",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "dehydrations",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "exhaustions",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "drinksUsed",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "foodUsed",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "medicineUsed",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "stationHeals",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "starvDeaths",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "dehydrDeaths",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "explDeaths",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "knifeDeaths",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "firearmsDeaths",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "kmTraveled",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "creditsFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "creditsSaved",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "bodiesLooted",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "placesLooted",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "unlockedSafes",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "casesFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "casesOpened",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "weapFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "ammoFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "modsFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "throwFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "specFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "foodDrinksFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "keysFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "bartitemsFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "contFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "eqipFound",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "damApplied",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "ammoUsed",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "hitCount",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "fatalHits",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "overallAccr",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "weapBroken",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "knifesBroken",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "armorBroken",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "savageKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "bearKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "usecKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "010Kills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "1030Kills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "3050Kills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "5070Kills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "7099Kills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "100Kills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "headshots",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "longshots",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "longshotDist",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "doubleKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "tripleKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "quadKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "fighterClass",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "knifeKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "pistolKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "smgKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "shotgunKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "assaultKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "carbineKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "sniperKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "mgKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "glKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "explKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "specKills",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "killStreak",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "suicides",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "lessDamagedPart",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "freqDeathPart",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "favLocation",
-						"Value": 56780,
-						"Type": "Number"
-					},
-					{
-						"Caption": "freqLoot",
-						"Value": 56780,
-						"Type": "Number"
-					}
-				]
-			},
-			"Encyclopedia": {},
-			"ConditionCounters": {
-				"Counters": []
-			},
-			"BackendCounters": {},
-			"Notes": {
-				"Notes": []
-			},
-			"Quests": [],
-			"TraderStandings": {}
-		}
-	]
+  "err": 0,
+  "errmsg": null,
+  "data": [
+    {
+      "_id": "5c71b934354682353958e983",
+      "aid": "5c71b934354682353958e983",
+      "int_id": 1339,
+      "Info": {
+        "Nickname": "Dead",
+        "Side": 1,
+        "Experience": 0,
+        "RegistrationDate": 0
+      },
+      "Customization": {
+        "Head": {
+          "path": "assets/content/characters/character/prefabs/wild_head_1.bundle",
+          "rcid": null
+        },
+        "Body": {
+          "path": "assets/content/characters/character/prefabs/wild_body_1.bundle",
+          "rcid": ""
+        },
+        "Feet": {
+          "path": "assets/content/characters/character/prefabs/wild_feet_1.bundle",
+          "rcid": null
+        },
+        "Hands": {
+          "path": "assets/content/hands/wild/wild_body_1_firsthands.bundle",
+          "rcid": null
+        }
+      },
+      "Health": {
+        "HealthSeed": 1337,
+        "HydrationLimitedValue": {
+          "MaxTopThreshold": 100,
+          "MinTopThreshold": 0,
+          "CurrAndMaxValue": {
+            "CurrentValue": 100,
+            "MaxValue": 100
+          }
+        },
+        "EnergyLimitedValue": {
+          "MaxTopThreshold": 100,
+          "MinTopThreshold": 0,
+          "CurrAndMaxValue": {
+            "CurrentValue": 100,
+            "MaxValue": 100
+          }
+        },
+        "BodyPartsHealth": {
+          "Head": {
+            "MaxTopThreshold": 100,
+            "MinTopThreshold": 0,
+            "CurrAndMaxValue": {
+              "CurrentValue": 100,
+              "MaxValue": 100
+            }
+          },
+          "Chest": {
+            "MaxTopThreshold": 100,
+            "MinTopThreshold": 0,
+            "CurrAndMaxValue": {
+              "CurrentValue": 100,
+              "MaxValue": 100
+            }
+          },
+          "Stomach": {
+            "MaxTopThreshold": 100,
+            "MinTopThreshold": 0,
+            "CurrAndMaxValue": {
+              "CurrentValue": 100,
+              "MaxValue": 100
+            }
+          },
+          "LeftArm": {
+            "MaxTopThreshold": 100,
+            "MinTopThreshold": 0,
+            "CurrAndMaxValue": {
+              "CurrentValue": 100,
+              "MaxValue": 100
+            }
+          },
+          "RightArm": {
+            "MaxTopThreshold": 100,
+            "MinTopThreshold": 0,
+            "CurrAndMaxValue": {
+              "CurrentValue": 100,
+              "MaxValue": 100
+            }
+          },
+          "LeftLeg": {
+            "MaxTopThreshold": 100,
+            "MinTopThreshold": 0,
+            "CurrAndMaxValue": {
+              "CurrentValue": 100,
+              "MaxValue": 100
+            }
+          },
+          "RightLeg": {
+            "MaxTopThreshold": 100,
+            "MinTopThreshold": 0,
+            "CurrAndMaxValue": {
+              "CurrentValue": 100,
+              "MaxValue": 100
+            }
+          }
+        },
+        "DestroyedParts": [],
+        "EffectInfoList": [],
+        "StimulatorInfoList": [],
+        "DamageCoefficient": 0.03,
+        "isAlive": true
+      },
+      "Inventory": {
+        "items": [
+          {
+            "_id": "equipment",
+            "_tpl": "55d7217a4bdc2d86028b456d"
+          },
+          {
+            "_id": "hideout",
+            "_tpl": "566abbc34bdc2d92178b4576"
+          },
+          {
+            "_id": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
+            "_tpl": "5644bd2b4bdc2d3b4c8b4572",
+            "parentId": "equipment",
+            "slotId": "FirstPrimaryWeapon",
+            "upd": {
+              "durability": 0.95
+            }
+          },
+          {
+            "_id": "whatever_random_id",
+            "_tpl": "54491bb74bdc2d09088b4567",
+            "parentId": "equipment",
+            "slotId": "Scabbard"
+          },
+          {
+            "_id": "347d2348-7d7f-4448-a2b6-6963a7045250",
+            "_tpl": "5645bc214bdc2d363b8b4571",
+            "parentId": "equipment",
+            "slotId": "Helm"
+          },
+          {
+            "_id": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
+            "_tpl": "5648a69d4bdc2ded0b8b457b",
+            "parentId": "equipment",
+            "slotId": "TacticalVest"
+          },
+          {
+            "_id": "6993422c-8430-4627-ae6e-95ec3cb70594",
+            "_tpl": "544a11ac4bdc2d470e8b456a",
+            "parentId": "equipment",
+            "slotId": "SecuredContainer"
+          },
+          {
+            "_id": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "_tpl": "545cdae64bdc2d39198b4568",
+            "parentId": "equipment",
+            "slotId": "Backpack"
+          },
+          {
+            "_id": "7626b915-63ae-42a0-a412-54760031a944",
+            "_tpl": "5648a7494bdc2d9d488b4583",
+            "parentId": "equipment",
+            "slotId": "ArmorVest"
+          },
+          {
+            "_id": "test_pockets",
+            "_tpl": "557ffd194bdc2d28148b457f",
+            "parentId": "equipment",
+            "slotId": "Pockets"
+          },
+          {
+            "_id": "7813040e-4284-40b1-98fe-6425f9bcd1b0",
+            "_tpl": "5648b0744bdc2d363b8b4578",
+            "parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
+            "slotId": "mod_handguard"
+          },
+          {
+            "_id": "fb239f51-b191-47e0-9462-3bbc78b3814c",
+            "_tpl": "5649aa744bdc2ded0b8b457e",
+            "parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
+            "slotId": "mod_muzzle"
+          },
+          {
+            "_id": "2d9ac12e-73a9-42c3-966a-6337ccca8d33",
+            "_tpl": "5649ad3f4bdc2df8348b4585",
+            "parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
+            "slotId": "mod_pistol_grip"
+          },
+          {
+            "_id": "ea3e4562-a6ec-4b28-b180-18df6a577528",
+            "_tpl": "5649af094bdc2df8348b4586",
+            "parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
+            "slotId": "mod_reciever"
+          },
+          {
+            "_id": "404cfdc8-831d-4433-b683-c38922bd548f",
+            "_tpl": "5649b0544bdc2d1b2b8b458a",
+            "parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
+            "slotId": "mod_sight_rear"
+          },
+          {
+            "_id": "488109c6-db3c-41c2-91ee-8f2d38f602a7",
+            "_tpl": "5649b1c04bdc2d16268b457c",
+            "parentId": "a23db28d-cabd-46d4-9b82-e9269ae0202a",
+            "slotId": "mod_stock"
+          },
+          {
+            "_id": "079b03d1-bfb2-4155-a2fb-77d9ca6bf3c7",
+            "_tpl": "564ca99c4bdc2d16268b4589",
+            "parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
+            "slotId": "1",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "b4ce98f5-e59d-4771-859d-01eae105e384",
+            "_tpl": "55d480c04bdc2d1d4e8b456a",
+            "parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
+            "slotId": "2",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "ea52e6df-019e-4a88-bfbc-6e2368d3527d",
+            "_tpl": "5448c12b4bdc2d02308b456f",
+            "parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
+            "slotId": "3",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "372914e2-126c-4e58-bce0-1638d2d575cd",
+            "_tpl": "55d4837c4bdc2d1d4e8b456c",
+            "parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
+            "slotId": "4",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "ffb49b23-ab0c-4953-9be2-378fa649e6e0",
+            "_tpl": "560d657b4bdc2da74d8b4572",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 4,
+              "y": 5,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "59cb4b36-6cdf-4b0f-a23b-a14202301d3f",
+            "_tpl": "544fb37f4bdc2dee738b4567",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 4,
+              "y": 4,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "ee72da12-2d39-4fa4-9ecc-0b20d6fc8b64",
+            "_tpl": "544fb25a4bdc2dfb738b4567",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 4,
+              "y": 4,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "e31da7b5-7b6a-43d1-a801-06a22aa9e933",
+            "_tpl": "544fb5454bdc2df8738b456a",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 3,
+              "y": 4,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "ea30d614-945e-47e2-89f0-a97dc1369047",
+            "_tpl": "5649b2314bdc2d79388b4576",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 1,
+              "y": 5,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "6d466a85-8573-4059-add5-a97d146d3b23",
+            "_tpl": "56083a334bdc2dc8488b4571",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 0,
+              "y": 5,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "3e52c785-84f5-4f1e-a44a-889b88e13e75",
+            "_tpl": "5649a2464bdc2d91118b45a8",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 3,
+              "y": 5,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "41b1f39f-799a-4db1-a5ba-aae8cdae56bd",
+            "_tpl": "5448be9a4bdc2dfd2f8b456a",
+            "parentId": "test_pockets",
+            "slotId": "pocket1",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "05919825-368f-4ede-91ee-36b95540369d",
+            "_tpl": "5448ff904bdc2d6f028b456e",
+            "parentId": "test_pockets",
+            "slotId": "pocket4",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            }
+          },
+          {
+            "_id": "51f334bc-9ac2-469a-aa51-a50288ea9b53",
+            "_tpl": "5656d7c34bdc2d9d198b4587",
+            "parentId": "372914e2-126c-4e58-bce0-1638d2d575cd",
+            "slotId": "cartridges",
+            "upd": {
+              "StackObjectsCount": 10
+            }
+          },
+          {
+            "_id": "1552325239234786128",
+            "_tpl": "55d447bb4bdc2d892f8b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "1552325253579294059",
+            "_tpl": "55d447bb4bdc2d892f8b456f",
+            "parentId": "1552325274677705461",
+            "slotId": "mod_barrel",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "1552325274677705461",
+            "_tpl": "5580223e4bdc2d1c128b457f",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 0,
+              "y": 3,
+              "r": "Horizontal"
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "1552325277937915700",
+            "_tpl": "55801eed4bdc2d89578b4588",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "1552325300787269393",
+            "_tpl": "56dff4a2d2720bbd668b456a",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 1,
+              "y": 2,
+              "r": "Horizontal"
+            },
+            "upd": {
+              "StackObjectsCount": 100
+            }
+          },
+          {
+            "_id": "1552325325884255175",
+            "_tpl": "55d480c04bdc2d1d4e8b456a",
+            "parentId": "fb6ef4b3-6d4d-412b-96e2-b975f40b53f9",
+            "slotId": "5",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "1552325333676044481",
+            "_tpl": "55d7217a4bdc2d86028b456d",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 2,
+              "y": 2,
+              "r": "Horizontal"
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "155232537012367876",
+            "_tpl": "560d5e524bdc2d25448b4571",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 0,
+              "y": 2,
+              "r": "Horizontal"
+            },
+            "upd": {
+              "StackObjectsCount": 100
+            }
+          },
+          {
+            "_id": "1552325383693859437",
+            "_tpl": "560d61e84bdc2da74d8b4571",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 3,
+              "y": 2,
+              "r": "Horizontal"
+            },
+            "upd": {
+              "StackObjectsCount": 20
+            }
+          },
+          {
+            "_id": "1552325387101862360",
+            "_tpl": "5580169d4bdc2d9d138b4585",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 2,
+              "y": 3,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "1552325437576710811",
+            "_tpl": "5751961124597720a13989a7",
+            "parentId": "6993422c-8430-4627-ae6e-95ec3cb70594",
+            "slotId": "main",
+            "location": {
+              "x": 0,
+              "y": 0,
+              "r": "Horizontal"
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "1552325447728375882",
+            "_tpl": "57cd379a24597778e7682ecf",
+            "parentId": "b450d524-b6e6-4fc4-a401-b4fc7272424c",
+            "slotId": "main",
+            "location": {
+              "x": 0,
+              "y": 4,
+              "r": "Vertical"
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "1552326496487242440",
+            "_tpl": "5448bd6b4bdc2dfc2f8b4569",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 5,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 1
+            }
+          },
+          {
+            "_id": "alphats000money0000",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 1,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          },
+          {
+            "_id": "alphats000money0001",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 2,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          },
+          {
+            "_id": "alphats000money0002",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 3,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          },
+          {
+            "_id": "alphats000money0003",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 4,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          },
+          {
+            "_id": "alphats000money0004",
+            "_tpl": "5449016a4bdc2d6f028b456f",
+            "parentId": "hideout",
+            "slotId": "hideout",
+            "location": {
+              "x": 6,
+              "y": 0,
+              "r": 0
+            },
+            "upd": {
+              "StackObjectsCount": 50000
+            }
+          }
+        ],
+        "equipment": "equipment",
+        "stash": "hideout",
+        "fastPanel": {
+          "Item5": "41b1f39f-799a-4db1-a5ba-aae8cdae56bd",
+          "Item6": "05919825-368f-4ede-91ee-36b95540369d"
+        }
+      },
+      "Skills": {
+        "Common": [
+          {
+            "Id": "Endurance",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Strength",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Vitality",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Health",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "StressResistance",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Metabolism",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Immunity",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Perception",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Intellect",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Attention",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Charisma",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Memory",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Pistol",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Revolver",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "SMG",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Assault",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Shotgun",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Sniper",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "LMG",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "HMG",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Launcher",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "AttachedLauncher",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Throwing",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Melee",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "DMR",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "DrawMaster",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "AimMaster",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "RecoilControl",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "TroubleShooting",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Sniping",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "CovertMovement",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "ProneMovement",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "FirstAid",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "FieldMedicine",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "LightVests",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "HeavyVests",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "WeaponModding",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "AdvancedModding",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "NightOps",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "SilentOps",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Lockpicking",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Search",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "WeaponTreatment",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Freetrading",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Auctions",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Cleanoperations",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Barter",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Shadowconnections",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "Taskperformance",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "BearAssaultoperations",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "BearAuthority",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "BearAksystems",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "BearHeavycaliber",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          },
+          {
+            "Id": "BearRawpower",
+            "Progress": 0,
+            "MaxAchieved": 0,
+            "LastAccess": 0
+          }
+        ],
+        "Mastering": [],
+        "Points": 0
+      },
+      "Stats": {
+        "Common": {
+          "matches": 0,
+          "exp": 0,
+          "averageLifeTime": 0,
+          "online": 0,
+          "kills": 0,
+          "survived": 0,
+          "mia": 0,
+          "kia": 0,
+          "left": 0,
+          "ML": 1
+        },
+        "Pmc": {
+          "matches": 0,
+          "exp": 0,
+          "averageLifeTime": 0,
+          "online": 0,
+          "kills": 0,
+          "survived": 0,
+          "mia": 0,
+          "kia": 0,
+          "left": 0,
+          "ML": 1
+        },
+        "Savage": {
+          "matches": 0,
+          "exp": 0,
+          "averageLifeTime": 0,
+          "online": 0,
+          "kills": 0,
+          "survived": 0,
+          "mia": 0,
+          "kia": 0,
+          "left": 0,
+          "ML": 1
+        },
+        "BaseStats": [
+          {
+            "Caption": "registrationDate",
+            "Value": 0,
+            "Type": "Date"
+          },
+          {
+            "Caption": "lastSession",
+            "Value": 0,
+            "Type": "DateTime"
+          },
+          {
+            "Caption": "survClass",
+            "Value": "Doctor",
+            "Type": "SurvivorClass"
+          },
+          {
+            "Caption": "expKill",
+            "Value": 15670,
+            "Type": "Experience"
+          },
+          {
+            "Caption": "expLoot",
+            "Value": 6780,
+            "Type": "Experience"
+          },
+          {
+            "Caption": "expHeal",
+            "Value": 56780,
+            "Type": "Experience"
+          },
+          {
+            "Caption": "expSurvive",
+            "Value": 56780,
+            "Type": "Experience"
+          }
+        ],
+        "OtherStats": [
+          {
+            "Caption": "bloodLost",
+            "Value": 56780,
+            "Type": "Litres"
+          },
+          {
+            "Caption": "bodypartsLost",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "hpHealed",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "fractures",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "contusions",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "dehydrations",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "exhaustions",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "drinksUsed",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "foodUsed",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "medicineUsed",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "stationHeals",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "starvDeaths",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "dehydrDeaths",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "explDeaths",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "knifeDeaths",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "firearmsDeaths",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "kmTraveled",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "creditsFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "creditsSaved",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "bodiesLooted",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "placesLooted",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "unlockedSafes",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "casesFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "casesOpened",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "weapFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "ammoFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "modsFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "throwFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "specFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "foodDrinksFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "keysFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "bartitemsFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "contFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "eqipFound",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "damApplied",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "ammoUsed",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "hitCount",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "fatalHits",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "overallAccr",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "weapBroken",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "knifesBroken",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "armorBroken",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "savageKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "bearKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "usecKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "010Kills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "1030Kills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "3050Kills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "5070Kills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "7099Kills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "100Kills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "headshots",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "longshots",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "longshotDist",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "doubleKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "tripleKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "quadKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "fighterClass",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "knifeKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "pistolKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "smgKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "shotgunKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "assaultKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "carbineKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "sniperKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "mgKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "glKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "explKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "specKills",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "killStreak",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "suicides",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "lessDamagedPart",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "freqDeathPart",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "favLocation",
+            "Value": 56780,
+            "Type": "Number"
+          },
+          {
+            "Caption": "freqLoot",
+            "Value": 56780,
+            "Type": "Number"
+          }
+        ]
+      },
+      "Encyclopedia": {},
+      "ConditionCounters": {
+        "Counters": []
+      },
+      "BackendCounters": {},
+      "Notes": {
+        "Notes": []
+      },
+      "Quests": [],
+      "TraderStandings": {}
+    }
+  ]
 }

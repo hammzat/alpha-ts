@@ -4,6 +4,7 @@ import cfg from './config.ts';
 import * as data from './data.ts';
 import * as log from './log.ts';
 import * as store from './profile.ts';
+import * as economy from './economy.ts';
 import type {
 	ActionBody,
 	ActionHandler,
@@ -294,10 +295,50 @@ const actions: Record<string, ActionHandler> = {
 		return true;
 	},
 
+	/**
+	 * Buying and selling, with the money actually moving - EmuTarkov took
+	 * none, and priced every single offer at one rouble. Prices come from the
+	 * client's own data; see src/economy.ts.
+	 *
+	 * The order matters: find the room first, then take the money, then place
+	 * the goods. Charging for something that will not fit would be worse than
+	 * refusing it.
+	 */
 	TradingConfirm(body, out) {
 		if (body.type === 'sell_to_trader') {
-			return actions.Remove({ Action: 'Remove', item: body.item_id }, out);
+			const inv = store.inventory();
+			const sold = findItem(inv.items, body.item_id);
+			if (!sold) {
+				log.warn(`sell_to_trader: no item ${body.item_id}`);
+				return false;
+			}
+
+			// Attachments go with it, and each adds to the price.
+			const bundle = withDescendants(inv.items, sold._id);
+			let paid = 0;
+			for (const it of inv.items) {
+				if (!bundle.has(it._id)) continue;
+				const stack = Number(it.upd?.StackObjectsCount ?? 1);
+				paid += economy.sellPrice(it._tpl) * Math.max(1, stack);
+			}
+
+			if (actions.Remove({ Action: 'Remove', item: sold._id }, out) === false) return false;
+
+			const money = economy.give(
+				paid,
+				() => findFreeSlot(stashGrid(), 1, 1),
+				genId
+			);
+			if (!money) {
+				log.warn('sell_to_trader: nowhere to put the money');
+				out.data.badRequest.push({ index: 0, err: 1, errmsg: 'No room in stash' });
+				return false;
+			}
+			for (const it of money.changed) out.data.items.change.push(it);
+			log.info(`sold ${sold._tpl} for ${economy.format(paid)}`);
+			return true;
 		}
+
 		if (body.type !== 'buy_from_trader') {
 			log.unhandledAction(`TradingConfirm/${body.type}`, body);
 			return false;
@@ -324,6 +365,17 @@ const actions: Record<string, ActionHandler> = {
 			return false;
 		}
 
+		const count = body.count ?? 1;
+		const cost = economy.offerCost(offer._id, assort, count);
+		const money = economy.take(cost);
+		if (!money) {
+			log.warn(`buy_from_trader: ${economy.format(cost)} needed, ${economy.format(economy.balance())} on hand`);
+			out.data.badRequest.push({ index: 0, err: 1, errmsg: 'Not enough roubles' });
+			return false;
+		}
+		for (const it of money.changed) out.data.items.change.push(it);
+		for (const id of money.removed) out.data.items.del.push({ _id: id });
+
 		const inv = store.inventory();
 		const root: InventoryItem = {
 			_id: genId(),
@@ -331,7 +383,7 @@ const actions: Record<string, ActionHandler> = {
 			parentId: inv.stash,
 			slotId: 'hideout',
 			location: { x: slot.x, y: slot.y, r: 0 },
-			upd: { StackObjectsCount: body.count ?? 1 }
+			upd: { StackObjectsCount: count }
 		};
 		inv.items.push(root);
 		out.data.items.new.push(root);
@@ -355,6 +407,7 @@ const actions: Record<string, ActionHandler> = {
 				queue.push([child._id, copy._id]);
 			}
 		}
+		log.info(`bought ${offer._tpl} x${count} for ${economy.format(cost)}, ${economy.format(economy.balance())} left`);
 		return true;
 	}
 };

@@ -152,6 +152,11 @@ export interface ItemProps {
 	ExtraSizeRight?: number;
 	ExtraSizeUp?: number;
 	ExtraSizeDown?: number;
+	/**
+	 * The trader price. Not the same number as the handbook's `Price`, which
+	 * is a flea-market style figure several times higher - see src/economy.ts.
+	 */
+	CreditsPrice?: number;
 	/** The asset bundle. A path with no file behind it kills the raid loader. */
 	Prefab?: ResourceKey;
 	[key: string]: unknown;

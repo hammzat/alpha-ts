@@ -274,20 +274,6 @@
 						}
 					},
 					{
-						"_id": "17e33460-73d8-4d9f-a2f2-4cb16b66d397",
-						"_tpl": "5449016a4bdc2d6f028b456f",
-						"parentId": "hideout",
-						"slotId": "hideout",
-						"location": {
-							"x": 2,
-							"y": 6,
-							"r": "Horizontal"
-						},
-						"upd": {
-							"StackObjectsCount": 1337
-						}
-					},
-					{
 						"_id": "ffb49b23-ab0c-4953-9be2-378fa649e6e0",
 						"_tpl": "560d657b4bdc2da74d8b4572",
 						"parentId": "hideout",
@@ -596,6 +582,90 @@
 						"_tpl": "5857a8bc2459772bad15db29",
 						"parentId": "equipment",
 						"slotId": "SecuredContainer",
+						"upd": {
+							"StackObjectsCount": 1
+						}
+					},
+					{
+						"_id": "alphats000money0000",
+						"_tpl": "5449016a4bdc2d6f028b456f",
+						"parentId": "hideout",
+						"slotId": "hideout",
+						"location": {
+							"x": 1,
+							"y": 0,
+							"r": 0
+						},
+						"upd": {
+							"StackObjectsCount": 46500
+						}
+					},
+					{
+						"_id": "alphats000money0001",
+						"_tpl": "5449016a4bdc2d6f028b456f",
+						"parentId": "hideout",
+						"slotId": "hideout",
+						"location": {
+							"x": 2,
+							"y": 0,
+							"r": 0
+						},
+						"upd": {
+							"StackObjectsCount": 50000
+						}
+					},
+					{
+						"_id": "alphats000money0002",
+						"_tpl": "5449016a4bdc2d6f028b456f",
+						"parentId": "hideout",
+						"slotId": "hideout",
+						"location": {
+							"x": 3,
+							"y": 0,
+							"r": 0
+						},
+						"upd": {
+							"StackObjectsCount": 50000
+						}
+					},
+					{
+						"_id": "alphats000money0003",
+						"_tpl": "5449016a4bdc2d6f028b456f",
+						"parentId": "hideout",
+						"slotId": "hideout",
+						"location": {
+							"x": 4,
+							"y": 0,
+							"r": 0
+						},
+						"upd": {
+							"StackObjectsCount": 50000
+						}
+					},
+					{
+						"_id": "alphats000money0004",
+						"_tpl": "5449016a4bdc2d6f028b456f",
+						"parentId": "hideout",
+						"slotId": "hideout",
+						"location": {
+							"x": 6,
+							"y": 0,
+							"r": 0
+						},
+						"upd": {
+							"StackObjectsCount": 50000
+						}
+					},
+					{
+						"_id": "1a62673b1eeb94b181e72db6",
+						"_tpl": "544fb45d4bdc2dee738b4568",
+						"parentId": "hideout",
+						"slotId": "hideout",
+						"location": {
+							"x": 3,
+							"y": 4,
+							"r": 0
+						},
 						"upd": {
 							"StackObjectsCount": 1
 						}

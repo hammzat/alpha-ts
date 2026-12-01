@@ -85,7 +85,6 @@ const GET_ROUTES = [
 	'/client/mail/dialog/list',
 	'/client/trading/api/getTrader/54cb50c76803fa8b248b4571',
 	'/client/trading/api/getTraderAssort/54cb57776803fa99248b456e',
-	'/client/trading/api/getUserAssortPrice/trader/54cb57776803fa99248b456e',
 	'/launcher/login'
 ];
 
@@ -181,6 +180,53 @@ async function main(): Promise<void> {
 		console.log(`ok    /push/notifier/get/alpha-ts  plain ${notifier.text}, held ${held}s`);
 		passed++;
 	}
+
+	// --- economy -----------------------------------------------------------
+	// EmuTarkov priced every offer at one rouble, never charged for it, and
+	// quoted sell prices only for the items the starting profile happened to
+	// hold. These three checks are what that cost us.
+	const assort = await request('GET', '/client/trading/api/getTraderAssort/54cb50c76803fa8b248b4571');
+	const scheme = (JSON.parse(assort.text) as Envelope<{ barter_scheme: Record<string, Array<Array<{ count: number }>>> }>)
+		.data.barter_scheme;
+	const costs = Object.values(scheme).map((s) => s[0][0].count);
+	const dearest = Math.max(0, ...costs);
+	if (costs.length < 10 || dearest < 1000) {
+		console.log(`FAIL  assort prices look fake (${costs.length} offers, dearest ${dearest})`);
+		failed++;
+	} else {
+		console.log(`ok    assort prices: ${costs.length} offers, dearest ${dearest} RUB`);
+		passed++;
+	}
+
+	const sell = await request('GET', '/client/trading/api/getUserAssortPrice/trader/54cb50c76803fa8b248b4571');
+	const offers = (JSON.parse(sell.text) as Envelope<Record<string, unknown>>).data;
+	if (!offers || Object.keys(offers).length === 0) {
+		console.log("FAIL  no sell prices offered for items the player owns");
+		failed++;
+	} else {
+		console.log(`ok    sell prices quoted for ${Object.keys(offers).length} of the player's items`);
+		passed++;
+	}
+
+	// Asking for far more than the player can afford must be refused, and must
+	// leave the profile alone - which is why this is the buy path under test.
+	const firstOffer = Object.keys(scheme)[0];
+	const broke = await request('POST', '/client/game/profile/items/moving', {
+		data: [{
+			Action: 'TradingConfirm', type: 'buy_from_trader',
+			tid: '54cb50c76803fa8b248b4571', item_id: firstOffer, count: 99999
+		}]
+	});
+	const refusal = (JSON.parse(broke.text) as { data: { badRequest: Array<{ errmsg: string }> } })
+		.data.badRequest;
+	if (!refusal.some((r) => /roubles/i.test(r.errmsg))) {
+		console.log(`FAIL  an unaffordable purchase was not refused: ${JSON.stringify(refusal)}`);
+		failed++;
+	} else {
+		console.log(`ok    unaffordable purchase refused: ${refusal[0].errmsg}`);
+		passed++;
+	}
+
 
 	console.log(`\n${passed} passed, ${failed} failed`);
 	process.exit(failed ? 1 : 0);

@@ -6,6 +6,7 @@ import * as data from './data.ts';
 import * as log from './log.ts';
 import * as store from './profile.ts';
 import * as inventory from './inventory.ts';
+import * as economy from './economy.ts';
 import type {
 	Envelope,
 	HandlerResult,
@@ -304,18 +305,19 @@ const patterns: Route[] = [
 				log.warn(`no assort for trader ${m[1]}`);
 				return ok({ items: [] });
 			}
-			return data.raw(file);
+			// Served with real prices filled into barter_scheme; the file on
+			// disk keeps EmuTarkov's 1-rouble-for-everything untouched.
+			return economy.pricedAssort(file);
 		}
 	},
 	{
 		re: /^\/client\/trading\/api\/getUserAssortPrice\/(?:trader\/)?(.+)$/,
 		handler: (_ctx, m) => {
-			const file = `prices/${data.safeName(m[1])}.json`;
-			if (!data.exists(file)) {
-				log.warn(`no price list for trader ${m[1]}`);
-				return ok({});
-			}
-			return data.raw(file);
+			// What the trader pays, worked out from what the player is
+			// actually holding. EmuTarkov shipped this as a static file keyed
+			// by the starting profile's item ids, so anything carried out of a
+			// raid was worth nothing.
+			return ok(economy.sellOffers());
 		}
 	},
 	{
