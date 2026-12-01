@@ -812,6 +812,15 @@
         "upd": {
           "StackObjectsCount": 1337
         }
+      },
+      {
+        "_id": "576fd4ec2459777f0b518431",
+        "_tpl": "576fd4ec2459777f0b518431",
+        "parentId": "hideout",
+        "slotId": "hideout",
+        "upd": {
+          "StackObjectsCount": 1337
+        }
       }
     ],
     "barter_scheme": {
@@ -1534,6 +1543,14 @@
             "_tpl": "5449016a4bdc2d6f028b456f"
           }
         ]
+      ],
+      "576fd4ec2459777f0b518431": [
+        [
+          {
+            "count": 1,
+            "_tpl": "5449016a4bdc2d6f028b456f"
+          }
+        ]
       ]
     },
     "loyal_level_items": {
@@ -1626,7 +1643,8 @@
       "57d152ec245977144076ccdf": 1,
       "57d17c5e2459775a5c57d17d": 1,
       "57d17e212459775a1179a0f5": 1,
-      "57da93632459771cb65bf83f": 1
+      "57da93632459771cb65bf83f": 1,
+      "576fd4ec2459777f0b518431": 1
     }
   }
 }

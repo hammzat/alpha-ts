@@ -21,6 +21,7 @@ import type { Envelope, InventoryItem, ItemTemplate } from '../src/types.ts';
 
 const DATA_DIR = path.join(cfg.ROOT, 'data');
 const PRUNE = process.argv.includes('--prune');
+const FIX_NAMES = process.argv.includes('--fix-names');
 
 interface Broken {
 	id: string;
@@ -67,6 +68,33 @@ function listJson(dir: string): string[] {
 		.map((f) => path.join(full, f));
 }
 
+/**
+ * Everything in a filename that survives a bad extraction. The archive this
+ * build came in mangled two names: the multiplication sign in
+ * "scope_all_hensoldt_ff_3-12x56.bundle" (a real U+00D7) was decoded as
+ * Cyrillic "G" followed by the literal text "%97". The bytes of the bundle
+ * were untouched - only its name was - so the file is there and the game
+ * still cannot open it.
+ */
+function fingerprint(name: string): string {
+	return name
+		.toLowerCase()
+		.replace(/%[0-9a-f]{2}/g, '')
+		.replace(/[^a-z0-9._-]/g, '');
+}
+
+/** A file in the same folder whose name differs only where a decode went wrong. */
+function lookAlike(root: string, prefab: string): string | null {
+	const rel = prefab.split('/').join(path.sep);
+	const dir = path.dirname(path.join(root, rel));
+	if (!fs.existsSync(dir)) return null;
+	const want = fingerprint(path.basename(rel));
+	for (const entry of fs.readdirSync(dir)) {
+		if (entry !== path.basename(rel) && fingerprint(entry) === want) return entry;
+	}
+	return null;
+}
+
 function findBroken(): Broken[] {
 	const root = bundleRoot();
 	if (!cfg.clientDir || !fs.existsSync(root)) {
@@ -79,6 +107,7 @@ function findBroken(): Broken[] {
 		path.join(DATA_DIR, 'items.json')
 	).data;
 	const broken: Broken[] = [];
+	const mangled: Array<Broken & { found: string }> = [];
 	let ok = 0;
 	let noPrefab = 0;
 
@@ -88,7 +117,12 @@ function findBroken(): Broken[] {
 			noPrefab++;
 			continue;
 		}
-		if (fs.existsSync(path.join(root, prefab.split('/').join(path.sep)))) ok++;
+		if (fs.existsSync(path.join(root, prefab.split('/').join(path.sep)))) {
+			ok++;
+			continue;
+		}
+		const similar = lookAlike(root, prefab);
+		if (similar) mangled.push({ id, name: tpl._name, prefab, found: similar });
 		else broken.push({ id, name: tpl._name, prefab });
 	}
 
@@ -97,6 +131,40 @@ function findBroken(): Broken[] {
 	console.log(`no Prefab.path     : ${noPrefab}`);
 	console.log(`bundle MISSING     : ${broken.length}`);
 	for (const b of broken) console.log(`   ${b.id}  ${b.name}`);
+
+	if (mangled.length) {
+		// This is not a missing bundle and must never be pruned: pruning one
+		// is what broke Woods, whose scene spawns the item and whose raid then
+		// died on a KeyNotFoundException the moment it started.
+		console.log(`
+name MANGLED       : ${mangled.length}  (the file is there, its name is not)`);
+		for (const m of mangled) {
+			console.log(`   ${m.name}`);
+			console.log(`     asked for : ${path.basename(m.prefab)}`);
+			console.log(`     on disk   : ${m.found}`);
+		}
+		if (FIX_NAMES) {
+			let renamed = 0;
+			for (const m of mangled) {
+				const dir = path.dirname(path.join(bundleRoot(), m.prefab.split('/').join(path.sep)));
+				const want = path.basename(m.prefab);
+				for (const suffix of ['', '.manifest']) {
+					const from = path.join(dir, m.found + suffix);
+					const to = path.join(dir, want + suffix);
+					if (fs.existsSync(from) && !fs.existsSync(to)) {
+						fs.renameSync(from, to);
+						renamed++;
+					}
+				}
+			}
+			console.log(`
+renamed ${renamed} file(s) in the client.`);
+		} else {
+			console.log(`
+Run with --fix-names to rename them in the client.`);
+		}
+	}
+
 	return broken;
 }
 

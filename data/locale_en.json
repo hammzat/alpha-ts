@@ -2724,6 +2724,16 @@
         "Name": "Secure container Gamma",
         "ShortName": "Gamma",
         "Description": "A 3x3 secure container, the largest of them. Its contents survive the raid no matter how it ends."
+      },
+      "node_56ea70acd2720b844b8b4594": {
+        "Name": "Hensoldt FF 3-12x56 scope",
+        "ShortName": "FF 3-12",
+        "Description": "Hensoldt FF 3-12x56 telescopic sight was developed to deliver maximum performance and high adjustment ranges while maintaining a short optical system. With increased transparency in the blue spectral range and adjustable reticle light it is particularly comfortable under low-light conditions. The FF version of the scope has the reticle placed in the first image plane, thus, the reticle pattern is also magnified when the magnification is changed. This makes it possible to determine the distance using the MIL-DOT without having to calculate."
+      },
+      "node_576fd4ec2459777f0b518431": {
+        "Name": "Zenit-Belomo PSO 1M2-1 4x24 scope",
+        "ShortName": "PSO 1M2-1",
+        "Description": "Military grade sniper optical scope PSO 1M2-1, manufactured by Zenit-Belomo. This optical scope is designed for precision sight fire with Special Sniper Rifle (VSS) and Dragunov Sniper Rifle (SVD) on the variety of targets with 4x magnification and 6 degree FOV."
       }
     },
     "locations": {

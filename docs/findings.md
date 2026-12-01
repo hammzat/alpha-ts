@@ -649,40 +649,72 @@ and no runtime dependency; `tsconfig.json` sets `erasableSyntaxOnly`, which
 makes the syntax that type stripping cannot handle (`enum`, `namespace`,
 parameter properties) a compile error too.
 
-## Woods — my own regression, and what caused it
+## Woods — my own regression, and the filename that caused it
 
 Woods failed where three maps had succeeded, with a different exception:
 
 ```
+Error: Couldn't create item with template id: 576fd4ec2459777f0b518431
 KeyNotFoundException: The given key was not present in the dictionary.
   at Dictionary`2[System.String,EFT.InventoryLogic.Item].get_Item (String key)
   at EFT.LocalGame. (Int32, Boolean, EPlayerSide, ...)
 ```
 
-Pruning the two templates whose bundles were missing left **references to them
-behind**. Slot filters name what may be screwed into a socket, and they write
-the id with a prefix:
+I got this wrong twice before getting it right, so the whole chain is worth
+writing down.
 
-```json
-"node:56ea70acd2720b844b8b4594"
+**What I first blamed.** Pruning the two templates whose bundles looked
+missing left references to them behind. Slot filters name what may be screwed
+into a socket and write the id with a prefix - `"node:576fd4ec..."` - so an
+exact-id scrub reported nothing while `grep` counted nine, and one `_proto`
+named a removed template outright. All of that was real, and I scrubbed it.
+Woods still died at the same line. Clearing dangling references was treating
+a symptom.
+
+**What was actually wrong.** The template id in the message comes from the
+*scene*, not from anything the server sends: Woods spawns a Zenit-Belomo PSO
+1M2-1 scope as static loot, the client looks the template up in the dictionary
+it built from `/client/items`, and the raid dies the moment it starts. The
+other three maps survived only because their scenes never ask for it. So the
+prune was the bug, and the question became why those two bundles looked
+missing at all.
+
+**The real cause is a filename.** Both templates point at bundles whose names
+contain a multiplication sign:
+
+```
+assets/content/items/mods/scopes/scope_all_hensoldt_ff_3-12×56.bundle
+assets/content/items/mods/scopes/scope_dovetail_belomo_pso_1m2-1_4×24.bundle
 ```
 
-so an exact-match search for the bare id finds nothing — which is why a first
-scrub reported zero while `grep` still counted nine. One more reference sat in
-a `_proto` field, naming the deleted template outright. `LocalGame` resolves
-all of these through a `Dictionary<string, Item>` when a raid starts, and
-throws on the first one that is gone. The other three maps got away with it
-because no bot happened to be rolled with that weapon.
+`×` is U+00D7, which is `C3 97` in UTF-8. Whatever unpacked this build read
+`C3` as Cyrillic `Г` in a single-byte codepage and left `97` behind as the
+literal text `%97`, so what sits on disk is
 
-Fixed by scrubbing the nine filter entries and repointing the `_proto` at a
-surviving sibling. `tools/check-bundles.ts --prune` now does this itself, so
-removing a template can no longer leave a dangling reference: it walks the
-whole document, drops `"<id>"` and `"node:<id>"` from every array, and deletes
-any scalar field naming a removed template.
+```
+scope_all_hensoldt_ff_3-12Г%9756.bundle
+```
 
-**A dangling reference is worse than the missing bundle was.** The bundle cost
-a hang on a loading screen that a log explained; the reference cost an
-exception at raid start on one map in four.
+The bundles themselves are intact - 1.4 MB and 16 MB, with their `.manifest`
+sidecars - and exactly four files in the whole of `StreamingAssets` are
+affected. Nothing was missing. Two names had been mangled on the way out of
+the archive, and I deleted the items rather than fixing the names.
+
+Renaming the four files, restoring both templates, and reverting the scrub
+puts it right: 535 templates, every one resolving to a real bundle. Verified
+in game - Woods loads to a playable raid, `Complete loading preset:
+woods.ScenesPreset`, no `Couldn't create item`, no `KeyNotFoundException`.
+
+`check-bundles` will not make this mistake again. Before calling a bundle
+missing it looks in the same folder for a name that matches once percent
+escapes and non-ASCII are stripped, reports those separately as **mangled**
+rather than missing, never prunes them, and with `--fix-names` renames them -
+bundle and manifest both.
+
+The lesson generalises past this build: when data references a file that is
+not there, suspect the transport before deleting the reference. An archive, a
+zip, a git checkout or a filesystem that disagrees about encoding will lose a
+name long before it loses the bytes.
 
 ## Traders
 

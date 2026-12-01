@@ -2103,6 +2103,7 @@
                     "node:560d3b2d4bdc2d773f8b4573",
                     "node:57ae0171245977343c27bfcf",
                     "node:544a39de4bdc2d24388b4567",
+                    "node:56ea70acd2720b844b8b4594",
                     "node:544a3d0a4bdc2d1b388b4567",
                     "node:577d128124597739d65d0e56"
                   ]
@@ -11851,6 +11852,7 @@
                   "Shift": 0,
                   "Filter": [
                     "node:57486e672459770abd687134",
+                    "node:576fd4ec2459777f0b518431",
                     "node:57acb6222459771ec34b5cb0"
                   ]
                 }
@@ -13263,6 +13265,7 @@
                     "node:570fd721d2720bc5458b4596",
                     "node:560d3b2d4bdc2d773f8b4573",
                     "node:544a39de4bdc2d24388b4567",
+                    "node:56ea70acd2720b844b8b4594",
                     "node:544a3d0a4bdc2d1b388b4567",
                     "node:577d128124597739d65d0e56",
                     "node:57c69dd424597774c03b7bbc"
@@ -17104,6 +17107,7 @@
                     "node:560d3b2d4bdc2d773f8b4573",
                     "node:57ae0171245977343c27bfcf",
                     "node:544a39de4bdc2d24388b4567",
+                    "node:56ea70acd2720b844b8b4594",
                     "node:544a3d0a4bdc2d1b388b4567",
                     "node:577d128124597739d65d0e56",
                     "node:57c69dd424597774c03b7bbc"
@@ -19809,6 +19813,69 @@
         "muzzleModType": "conpensator"
       },
       "_proto": "544a38634bdc2d58388b4568"
+    },
+    "56ea70acd2720b844b8b4594": {
+      "_id": "56ea70acd2720b844b8b4594",
+      "_name": "scope_all_hensoldt_ff_3-12×56",
+      "_parent": "55818ae44bdc2dde698b456c",
+      "_type": "Item",
+      "_props": {
+        "Name": "Оптический прицел Hensoldt FF 3-12x56",
+        "ShortName": "FF 3-12",
+        "Description": "Оптический прицел Hensoldt FF 3-12x56",
+        "Weight": 0.8,
+        "BackgroundColor": "blue",
+        "Width": 2,
+        "Height": 1,
+        "StackMaxSize": 1,
+        "Rarity": "Not_exist",
+        "SpawnChance": 30,
+        "CreditsPrice": 65805,
+        "ItemSound": "mod",
+        "Prefab": {
+          "path": "assets/content/items/mods/scopes/scope_all_hensoldt_ff_3-12×56.bundle",
+          "rcid": ""
+        },
+        "UsePrefab": {
+          "path": "",
+          "rcid": ""
+        },
+        "StackObjectsCount": 1,
+        "NotShownInSlot": false,
+        "ExaminedByDefault": true,
+        "ExamineTime": 2,
+        "IsUnlootable": false,
+        "IsUndiscardable": false,
+        "IsUnsaleable": false,
+        "IsUnbuyable": false,
+        "IsUngivable": false,
+        "IsLockedafterEquip": false,
+        "LootExperience": 20,
+        "ExamineExperience": 8,
+        "HideEntrails": false,
+        "RepairCost": 0,
+        "RepairSpeed": 0,
+        "Grids": [],
+        "Slots": [],
+        "Durability": 100,
+        "Accuracy": 0,
+        "Recoil": 0,
+        "Loudness": 0,
+        "EffectiveDistance": 0,
+        "Ergonomics": -3,
+        "Velocity": 0,
+        "RaidModdable": true,
+        "ToolModdable": false,
+        "BlocksFolding": false,
+        "BlocksCollapsible": false,
+        "sightModType": "optic",
+        "variableZoom": false,
+        "varZoomCount": 0,
+        "varZoomAdd": 0,
+        "aimingSensitivity": 0.2,
+        "SightModesCount": 1
+      },
+      "_proto": "544a3d0a4bdc2d1b388b4567"
     },
     "55d4837c4bdc2d1d4e8b456c": {
       "_id": "55d4837c4bdc2d1d4e8b456c",
@@ -22624,6 +22691,7 @@
                     "node:560d3b2d4bdc2d773f8b4573",
                     "node:57ae0171245977343c27bfcf",
                     "node:544a39de4bdc2d24388b4567",
+                    "node:56ea70acd2720b844b8b4594",
                     "node:544a3d0a4bdc2d1b388b4567",
                     "node:577d128124597739d65d0e56",
                     "node:57c69dd424597774c03b7bbc"
@@ -28584,6 +28652,87 @@
       },
       "_proto": "5649a2464bdc2d91118b45a8"
     },
+    "576fd4ec2459777f0b518431": {
+      "_id": "576fd4ec2459777f0b518431",
+      "_name": "scope_dovetail_belomo_pso_1m2-1_4×24",
+      "_parent": "55818ae44bdc2dde698b456c",
+      "_type": "Item",
+      "_props": {
+        "Name": "scope_dovetail_belomo_pso_1m2-1_4×24",
+        "ShortName": "scope_dovetail_belomo_pso_1m2-1_4×24",
+        "Description": "scope_dovetail_belomo_pso_1m2-1_4×24",
+        "Weight": 0.6,
+        "BackgroundColor": "blue",
+        "Width": 2,
+        "Height": 1,
+        "StackMaxSize": 1,
+        "Rarity": "Superrare",
+        "SpawnChance": 10,
+        "CreditsPrice": 15407,
+        "ItemSound": "mod",
+        "Prefab": {
+          "path": "assets/content/items/mods/scopes/scope_dovetail_belomo_pso_1m2-1_4×24.bundle",
+          "rcid": ""
+        },
+        "UsePrefab": {
+          "path": "",
+          "rcid": ""
+        },
+        "StackObjectsCount": 1,
+        "NotShownInSlot": false,
+        "ExaminedByDefault": true,
+        "ExamineTime": 2,
+        "IsUnlootable": false,
+        "IsUndiscardable": false,
+        "IsUnsaleable": false,
+        "IsUnbuyable": false,
+        "IsUngivable": false,
+        "IsLockedafterEquip": false,
+        "LootExperience": 40,
+        "ExamineExperience": 8,
+        "HideEntrails": false,
+        "RepairCost": 0,
+        "RepairSpeed": 0,
+        "Grids": [],
+        "Slots": [
+          {
+            "_name": "mod_tactical",
+            "_id": "57f3a7082459772ae24f5cbf",
+            "_parent": "576fd4ec2459777f0b518431",
+            "_props": {
+              "filters": [
+                {
+                  "Shift": 0,
+                  "Filter": [
+                    "node:57f3a5ae2459772b0e0bf19e"
+                  ]
+                }
+              ]
+            },
+            "_required": false,
+            "_proto": "55d30c4c4bdc2db4468b457e"
+          }
+        ],
+        "Durability": 100,
+        "Accuracy": 0,
+        "Recoil": 0,
+        "Loudness": 0,
+        "EffectiveDistance": 0,
+        "Ergonomics": -3,
+        "Velocity": 0,
+        "RaidModdable": true,
+        "ToolModdable": false,
+        "BlocksFolding": false,
+        "BlocksCollapsible": false,
+        "sightModType": "optic",
+        "variableZoom": false,
+        "varZoomCount": 0,
+        "varZoomAdd": 0,
+        "aimingSensitivity": 0.2,
+        "SightModesCount": 1
+      },
+      "_proto": "544a3d0a4bdc2d1b388b4567"
+    },
     "577d128124597739d65d0e56": {
       "_id": "577d128124597739d65d0e56",
       "_name": "mount_all_burris_fast_fire_weaver",
@@ -29257,7 +29406,9 @@
               "filters": [
                 {
                   "Shift": 0,
-                  "Filter": []
+                  "Filter": [
+                    "node:576fd4ec2459777f0b518431"
+                  ]
                 }
               ]
             },
@@ -30342,6 +30493,7 @@
           "node:57ae0171245977343c27bfcf",
           "node:544a39de4bdc2d24388b4567",
           "node:577d141e24597739c5255e01",
+          "node:576fd4ec2459777f0b518431",
           "node:544909bb4bdc2d6f028b4577",
           "node:56def37dd2720bec348b456a",
           "node:560d657b4bdc2da74d8b4572",
@@ -31262,6 +31414,7 @@
                     "node:560d3b2d4bdc2d773f8b4573",
                     "node:57ae0171245977343c27bfcf",
                     "node:544a39de4bdc2d24388b4567",
+                    "node:56ea70acd2720b844b8b4594",
                     "node:544a3d0a4bdc2d1b388b4567",
                     "node:577d128124597739d65d0e56"
                   ]
@@ -31736,7 +31889,9 @@
               "filters": [
                 {
                   "Shift": 0,
-                  "Filter": []
+                  "Filter": [
+                    "node:576fd4ec2459777f0b518431"
+                  ]
                 }
               ]
             },
@@ -32421,7 +32576,7 @@
         "aimingSensitivity": 0.2,
         "SightModesCount": 1
       },
-      "_proto": "544a3d0a4bdc2d1b388b4567"
+      "_proto": "56ea70acd2720b844b8b4594"
     },
     "57c69dd424597774c03b7bbc": {
       "_id": "57c69dd424597774c03b7bbc",
