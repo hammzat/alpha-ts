@@ -206,9 +206,16 @@ const SAVED_KEYS = [
 ] as const;
 
 function profileSave(ctx: RequestContext) {
+	// Appended, one call per line, rather than overwritten: the shape is still
+	// unknown, and a later call must not erase the one that would explain it.
 	if (ctx.text) {
 		try {
-			fs.writeFileSync(path.join(log.LOG_DIR, 'profile-save.json'), ctx.text, 'utf8');
+			fs.appendFileSync(
+				path.join(log.LOG_DIR, 'profile-save.log'),
+				`${new Date().toISOString()} ${ctx.text}
+`,
+				'utf8'
+			);
 		} catch (err) {
 			log.error(`could not record profile/save body: ${(err as Error).message}`);
 		}

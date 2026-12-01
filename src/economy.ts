@@ -168,12 +168,35 @@ export function pricedAssort(file: string): string {
  * carried out of a raid has an id that did not exist when the server started.
  */
 export function sellOffers(): Record<string, Array<Array<{ _tpl: string; count: number }>>> {
-	const offers: Record<string, Array<Array<{ _tpl: string; count: number }>>> = {};
-	for (const it of store.inventory().items) {
-		const price = sellPrice(it._tpl);
-		if (price <= 0) continue;
+	const items = store.inventory().items;
+
+	// children[parent] once, instead of rescanning for every item
+	const children = new Map<string, InventoryItem[]>();
+	for (const it of items) {
+		if (it.parentId === undefined) continue;
+		const list = children.get(it.parentId);
+		if (list) list.push(it);
+		else children.set(it.parentId, [it]);
+	}
+
+	const value = (it: InventoryItem): number => {
 		const stack = Number(it.upd?.StackObjectsCount ?? 1);
-		offers[it._id] = [[{ _tpl: ROUBLES, count: price * Math.max(1, stack) }]];
+		return sellPrice(it._tpl) * Math.max(1, stack);
+	};
+
+	const offers: Record<string, Array<Array<{ _tpl: string; count: number }>>> = {};
+	for (const it of items) {
+		// Selling takes the attachments with it, so the quote has to include
+		// them - otherwise the game shows one number and pays another.
+		let total = 0;
+		const queue: InventoryItem[] = [it];
+		while (queue.length) {
+			const current = queue.pop()!;
+			total += value(current);
+			const kids = children.get(current._id);
+			if (kids) queue.push(...kids);
+		}
+		if (total > 0) offers[it._id] = [[{ _tpl: ROUBLES, count: total }]];
 	}
 	return offers;
 }

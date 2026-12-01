@@ -113,7 +113,7 @@ data/menu_locale.json  строки интерфейса: клиент ищет 
 profiles/profile.json  сохранение; удалить = начать заново
 tools/                 setup-client, launch-client, smoke-test, check-bundles
 docs/findings.md       результаты реверс-инжиниринга
-logs/                  alpha-ts.log, unhandled.log, profile-save.json
+logs/                  alpha-ts.log, unhandled.log, profile-save.log
 ```
 
 `data/` остаётся эталоном: игра пишет только в `profiles/`.
@@ -185,8 +185,9 @@ grep -vE "PoolObject|OriginalObject|Filename|Shader" output_log.txt
 - Рейд-логика на стороне сервера отсутствует: это одиночный офлайн-бэкенд,
   не игровой сервер.
 - `/client/game/profile/save` принимает профиль после рейда, но его форма из
-  клиента не восстановлена. Тело каждого вызова пишется в
-  `logs/profile-save.json`, а переносятся только известные ключи профиля.
+  клиента пока не восстановлена: тела всех вызовов дописываются в
+  `logs/profile-save.log`, а переносятся только известные ключи профиля.
+  Сыграй рейд — и в этом файле появится то, что нужно для точной реализации.
 - `/client/match/group/status` отвечает заглушкой: клиент пишет в лог
   `Error updating group list` и продолжает. Для одиночного рейда безвредно,
   групп не будет.
