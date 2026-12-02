@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import cfg from '../src/config.ts';
+import * as stash from '../src/stash.ts';
 import { sizeOf } from '../src/inventory.ts';
 import type { ItemLocation, ProfileDocument } from '../src/types.ts';
 
@@ -34,7 +35,10 @@ function check(file: string, label: string): number {
 	}
 	const doc = JSON.parse(fs.readFileSync(file, 'utf8')) as ProfileDocument;
 	const inv = doc.data[0].Inventory;
-	const { width, height } = cfg.stash;
+	// The real grid, off the stash item's template - which is what the client
+	// renders, and is 10x20 on the shipped profile, not the 10x66 config.json
+	// used to claim.
+	const { width, height } = stash.size(inv);
 
 	const owner: Array<Array<string | null>> = Array.from({ length: height }, () =>
 		new Array<string | null>(width).fill(null)

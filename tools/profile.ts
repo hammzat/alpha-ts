@@ -8,6 +8,8 @@
  *   node tools/profile.ts nickname <text>       rename, keep everything else
  *   node tools/profile.ts side usec|bear|savage
  *   node tools/profile.ts money <amount>
+ *   node tools/profile.ts editions             the pre-order stash sizes
+ *   node tools/profile.ts edition <name>       swap the stash for that one
  *   node tools/profile.ts save <name>           snapshot the live save
  *   node tools/profile.ts load <name>           put a snapshot back
  *   node tools/profile.ts saves                 list snapshots
@@ -32,6 +34,7 @@ import path from 'node:path';
 import cfg from '../src/config.ts';
 import { layMoney } from '../src/inventory.ts';
 import { LOOKS, SIDES, SIDE_NAMES, bundleRoot } from '../src/character.ts';
+import * as stash from '../src/stash.ts';
 import type { Inventory, ProfileDocument } from '../src/types.ts';
 
 const LIVE = path.join(cfg.ROOT, 'profiles', 'profile.json');
@@ -48,6 +51,8 @@ interface Preset {
 	side?: string;
 	appearance?: string;
 	money?: number;
+	/** standard | left-behind | prepare | edge - see `profile.ts editions`. */
+	edition?: string;
 	customization?: Record<string, { path: string; rcid: string | null }>;
 }
 
@@ -152,12 +157,19 @@ function describe(doc: ProfileDocument, label: string): void {
 		.split('/')
 		.pop()!
 		.replace('.bundle', '');
+	const grid = stash.size(p.Inventory);
+	const tpl = stash.templateOf(p.Inventory);
+	const edition = tpl ? stash.editionOf(tpl) : null;
+
 	console.log(label);
 	console.log(`  nickname   ${p.Info?.Nickname ?? '?'}`);
 	console.log(`  side       ${SIDE_NAMES[side] ?? side}`);
 	console.log(`  model      ${model}`);
 	console.log(`  money      ${moneyIn(p.Inventory).toLocaleString('en-US')} RUB`);
 	console.log(`  items      ${p.Inventory.items.length}`);
+	console.log(
+		`  stash      ${grid.width}x${grid.height}${edition ? ` - ${edition.label}` : ''}`
+	);
 	console.log(`  id         ${p._id}`);
 }
 
@@ -251,6 +263,13 @@ async function main(): Promise<void> {
 			if (side) setSide(doc, side);
 			if (preset.customization) doc.data[0].Customization = preset.customization;
 			else if (preset.appearance) setLook(doc, preset.appearance);
+
+			// Before the money, so it is laid out in the grid it will live in.
+			const edition = flag('edition') ?? preset.edition;
+			if (edition) {
+				const result = stash.setEdition(doc.data[0], edition);
+				if (result.outside.length) die(`these would fall outside: ${result.outside.join(', ')}`);
+			}
 			if (amount !== undefined && amount !== null) setMoney(doc, Number(amount));
 
 			await commit(
@@ -278,6 +297,31 @@ async function main(): Promise<void> {
 			const doc = liveDoc();
 			setSide(doc, argument);
 			await commit(doc, 'side changed - the model is left alone, use "new" to change both');
+			break;
+		}
+
+		case 'editions': {
+			for (const e of stash.available()) {
+				console.log(`${e.name.padEnd(13)}${`${e.width}x${e.height}`.padEnd(8)}${e.label}`);
+			}
+			console.log('');
+			console.log('The client has no idea editions exist - the edition was which stash');
+			console.log('template the backend put in your profile, so here it is one field.');
+			break;
+		}
+
+		case 'edition': {
+			if (!argument) {
+				die(`which? ${stash.available().map((e) => e.name).join(', ')}`);
+			}
+			const doc = liveDoc();
+			const { edition, outside } = stash.setEdition(doc.data[0], argument);
+			if (outside.length) {
+				die(
+					`${edition.label} is ${edition.width}x${edition.height} and these would fall outside it: ${outside.join(', ')}`
+				);
+			}
+			await commit(doc, `stash is now ${edition.label} (${edition.width}x${edition.height})`);
 			break;
 		}
 

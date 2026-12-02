@@ -8,6 +8,8 @@ import zlib from 'node:zlib';
 import type { IncomingHttpHeaders } from 'node:http';
 
 import cfg from '../src/config.ts';
+import * as data from '../src/data.ts';
+import * as stash from '../src/stash.ts';
 import type { Envelope, ItemTemplate } from '../src/types.ts';
 
 const HOST = cfg.host === '0.0.0.0' ? '127.0.0.1' : cfg.host;
@@ -196,6 +198,35 @@ async function main(): Promise<void> {
 		failed++;
 	} else {
 		console.log(`ok    POST /alpha-ts/reload  re-read the profile of ${nickname}`);
+		passed++;
+	}
+
+	// --- the stash, and the editions in the data ----------------------------
+	// The client takes a container's size from the item template alone
+	// (-.cs:28212), so the stash is however big its template says - and this
+	// build carries four of them, the pre-order editions. All four must keep
+	// declaring a grid named "hideout", because that is the slotId every item
+	// in the stash is parented by; a differently named grid orphans the lot.
+	const stashProblems: string[] = [];
+	let previousCells = 0;
+	for (const edition of stash.available()) {
+		const grid = data.item(edition.tpl)?._props?.Grids?.[0];
+		if (grid?._name !== 'hideout') {
+			stashProblems.push(`${edition.name}: grid is named ${JSON.stringify(grid?._name)}`);
+		}
+		const cells = edition.width * edition.height;
+		if (cells <= previousCells) stashProblems.push(`${edition.name}: not bigger than the one before`);
+		previousCells = cells;
+	}
+	if (stash.available().length !== 4) {
+		stashProblems.push(`${stash.available().length} of 4 edition templates present`);
+	}
+	if (stashProblems.length) {
+		console.log(`FAIL  stash editions: ${stashProblems.join(', ')}`);
+		failed++;
+	} else {
+		const sizes = stash.available().map((e) => `${e.width}x${e.height}`).join(', ');
+		console.log(`ok    four stash editions in the data: ${sizes}`);
 		passed++;
 	}
 

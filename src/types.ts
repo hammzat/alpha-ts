@@ -159,6 +159,15 @@ export interface ItemProps {
 	CreditsPrice?: number;
 	/** The asset bundle. A path with no file behind it kills the raid loader. */
 	Prefab?: ResourceKey;
+	/**
+	 * The cells a container holds. This is the **only** place the client learns
+	 * how big a container is - it builds the grid straight from `cellsH` and
+	 * `cellsV` (`-.cs:28212`), and nothing on the wire can override it. The
+	 * stash size is therefore a property of the stash item's template, which
+	 * is how this build does pre-order editions: four stash templates, 10x20
+	 * to 10x60. See src/stash.ts.
+	 */
+	Grids?: Array<{ _name?: string; _props?: { cellsH?: number; cellsV?: number } }>;
 	[key: string]: unknown;
 }
 

@@ -5,6 +5,7 @@ import * as data from './data.ts';
 import * as log from './log.ts';
 import * as store from './profile.ts';
 import * as economy from './economy.ts';
+import * as stash from './stash.ts';
 import type { ActionBody, ActionHandler, Envelope, Inventory, InventoryItem, ItemLocation, MovingResult, Note } from './types.ts';
 
 export function genId(): string {
@@ -78,8 +79,9 @@ export function sizeOf(tpl: string, id: string, items: InventoryItem[]): Size | 
  * data/list.json, for instance.
  */
 export function stashGrid(inv: Inventory = store.inventory()): number[][] {
-	const width = cfg.stash.width;
-	const height = cfg.stash.height;
+	// From the stash item's own template, because that is the only size the
+	// client knows about - see src/stash.ts.
+	const { width, height } = stash.size(inv);
 	const grid: number[][] = Array.from({ length: height }, () => new Array<number>(width).fill(0));
 	for (const it of inv.items) {
 		if (it.parentId !== inv.stash || !it.location || typeof it.location !== 'object') continue;

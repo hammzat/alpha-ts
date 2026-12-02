@@ -1105,3 +1105,64 @@ ship with the client: `usec_head/body/feet` and `usec_hands_skin`,
 `bear_head/body/feet` and `bear_hands_skin`, and the `wild_*` set the starting
 profile uses. EmuTarkov's character is USEC by `Side` and a scav by model - a
 detail nobody would notice from the data alone.
+
+## The pre-order editions are in the data, and we had the stash size wrong
+
+A container's size reaches the client through exactly one channel: the `Grids`
+entry on the item template it is built from. That is the whole of it
+(`-.cs:28212`):
+
+```csharp
+public _E23C Deserialize(_E094 settings)
+{
+    return new _E23C(_name, _props.cellsH, _props.cellsV,
+                     _E049<_E25F>.Instance._E003(_proto, _props.filters), null);
+}
+```
+
+Nothing on the wire overrides it - the stash is however big its own template
+says, and the profile only chooses which template that is. This build ships
+four:
+
+```
+566abbc34bdc2d92178b4576  "StupidStash"   10x20   created 2015-12-11
+5811ce572459770cba1a34ea  "stash 10x30"   10x30   created 2016-10-27
+5811ce662459770f6f490f32  "stash 10x40"   10x40   created 2016-10-27
+5811ce772459770e9e5f9532  "stash 10x60"   10x60   created 2016-10-27
+```
+
+Those are the same four template ids retail Escape From Tarkov uses for
+Standard, Left Behind, Prepare for Escape and Edge of Darkness, where they
+later grew to 10x28 / 38 / 48 / 68. Three of the four were created on one day
+in October 2016 - the batch that arrived with the pre-order editions. All four
+are byte-for-byte alike apart from the cell counts: same 31 props, same empty
+`Prefab`, no filters, and - the part that matters - the grid in each is named
+`hideout`, which is the `slotId` every item in the stash is parented by. A
+template whose grid had another name would orphan the entire stash.
+
+**The client has no notion of an edition.** The string `Edition` does not
+appear anywhere in the assembly. The edition was a backend decision about
+which stash template went into the profile, which is why it is one field here
+(`npm run profile -- edition edge`).
+
+### What this cost us
+
+`config.json` carried `stash: 10 x 66` while the shipped profile uses the
+10x20 template. So `stashGrid()` believed in 660 cells where the client
+renders 200, and `findFreeSlot()` was free to place things in 460 cells that
+do not exist - which is the exact failure already recorded above under *An
+item in an occupied cell is silently not there*: the client logs
+
+```
+Could not add item item <tpl> (id: <id>) to container grid hideout
+```
+
+and renders the stash without them. It never fired only because nothing had
+reached row 20 yet; the starting kit stops at row 4. `tools/check-stash.ts`
+would not have caught it either, since it was measuring against the same
+wrong number.
+
+The size now comes from the template (`src/stash.ts`), `config.json` is the
+fallback for a profile whose stash template declares no grid, and the smoke
+test holds the four editions to being present, ascending, and all named
+`hideout`.
