@@ -1,64 +1,34 @@
 /**
  * Starts the game client the way eft_launcher.exe would, minus the launcher.
  *
- * The real launcher runs:
- *     "Escape from Tarkov Alpha.exe" -bC5vLmcuaS5u=<data> -token=<session>
- *
- * "bC5vLmcuaS5u" is base64 for "l.o.g.i.n", and <data> is base64 of the JSON
- * {"email":...,"password":...,"toggle":...} that the launcher POSTs to
- * /launcher/login. We cannot use the launcher itself: its backend host is
- * compiled in as http://dev-prod-01.escapefromtarkov.com and it never reads
- * client.config.json.
- *   (eft_launcher.exe -> EFT_Launcher.Backend.baseUrl, EFT_Launcher.ViewModel
- *    PlayCommand)
+ * The work is in src/client.ts, which the launcher page calls too - so this
+ * command and the launcher's Play button are the same code path, and testing
+ * one tests the other.
  */
 
-import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
 
 import cfg from '../src/config.ts';
-
-const LOGIN_ARG = 'bC5vLmcuaS5u';
-const EXE_NAME = 'Escape from Tarkov Alpha.exe';
-
-function fail(msg: string): never {
-	console.error(`error: ${msg}`);
-	process.exit(1);
-}
+import * as client from '../src/client.ts';
 
 function main(): void {
-	const clientDir = cfg.clientDir;
-	if (!clientDir) {
-		fail('set "clientDir" in config.json to the folder holding "Escape from Tarkov Alpha.exe"');
+	const exe = client.exePath();
+	if (!exe) {
+		console.error('error: set "clientDir" in config.json to the folder holding the game');
+		process.exit(1);
 	}
-
-	const exe = path.join(clientDir, EXE_NAME);
-	if (!fs.existsSync(exe)) {
-		fail(`client not found: ${exe}`);
-	}
-
-	const account = cfg.account ?? {};
-	const loginData = JSON.stringify({
-		email: account.email ?? 'alpha@tarkov.local',
-		password: account.password ?? 'alpha',
-		toggle: false
-	});
-	const encoded = Buffer.from(loginData, 'utf8').toString('base64');
-
-	const args = [`-${LOGIN_ARG}=${encoded}`, `-token=${cfg.sessionCookie}`];
 
 	console.log(`client : ${exe}`);
-	console.log(`backend: see BackendUrl in ${path.join(clientDir, 'client.config.json')}`);
-	console.log(`args   : ${args.join(' ')}`);
+	console.log(`backend: see BackendUrl in ${path.join(cfg.clientDir!, 'client.config.json')}`);
+	console.log(`args   : ${client.args().join(' ')}`);
 
-	const child = spawn(exe, args, {
-		cwd: clientDir,
-		detached: true,
-		stdio: 'ignore'
-	});
-	child.unref();
-	console.log(`started, pid ${child.pid}`);
+	try {
+		const { pid } = client.launch();
+		console.log(`started, pid ${pid}`);
+	} catch (err) {
+		console.error(`error: ${(err as Error).message}`);
+		process.exit(1);
+	}
 }
 
 main();
