@@ -9,6 +9,8 @@ import * as inventory from './inventory.ts';
 import * as economy from './economy.ts';
 import * as character from './character.ts';
 import * as traders from './traders.ts';
+import * as bots from './bots.ts';
+import * as launcher from './launcher.ts';
 import * as envelope from './envelope.ts';
 import { ok } from './envelope.ts';
 import type {
@@ -319,7 +321,9 @@ const exact: Record<string, (ctx: RequestContext) => HandlerResult> = {
 	'/client/items': () => data.raw('items.json'),
 	'/client/items/characteristics': () => data.raw('characteristics.json'),
 	'/client/globals': () => data.raw('globals.json'),
-	'/client/locations': () => data.raw('locations.json'),
+	// Served through src/bots.ts, which puts the bot waves back in. EmuTarkov
+	// served an empty array, which is half of why offline raids were empty.
+	'/client/locations': () => bots.locationsJson(),
 	'/client/handbook/templates': () => data.raw('templates.json'),
 	// Must carry {"Templates":[]} at the very least: the client assigns this
 	// straight over its own GlobalTemplates list (MainApplication.cs:317), so a
@@ -421,5 +425,10 @@ export function dispatch(ctx: RequestContext): HandlerResult {
 	// The client's character creation calls three endpoints whose paths are
 	// encrypted in the assembly. They are recognised by their bodies instead,
 	// and only while there is no character yet.
+	// The launcher page and its controls, which are read by a browser rather
+	// than by the game. See src/launcher.ts.
+	const page = launcher.handle(ctx);
+	if (page !== undefined) return page;
+
 	return character.handleUnknown(ctx);
 }

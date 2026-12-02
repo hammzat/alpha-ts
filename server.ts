@@ -4,10 +4,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import cfg from './src/config.ts';
 import * as log from './src/log.ts';
+import * as stash from './src/stash.ts';
 import * as data from './src/data.ts';
 import * as store from './src/profile.ts';
 import * as routes from './src/routes.ts';
-import type { PlainResponse } from './src/types.ts';
+import type { WebResponse, PlainResponse } from './src/types.ts';
 
 /**
  * The client sends zlib-deflated JSON. EmuTarkov inflated every TCP chunk on
@@ -65,6 +66,15 @@ function send(res: ServerResponse, payload: string, plain?: boolean): void {
 	});
 }
 
+function isWeb(result: unknown): result is WebResponse {
+	return (
+		typeof result === 'object' &&
+		result !== null &&
+		'web' in (result as WebResponse) &&
+		typeof (result as WebResponse).type === 'string'
+	);
+}
+
 function isPlain(result: unknown): result is PlainResponse {
 	return (
 		typeof result === 'object' &&
@@ -94,11 +104,25 @@ function handle(req: IncomingMessage, res: ServerResponse, text: string): void {
 			rawUrl: req.url ?? '/',
 			method: req.method ?? 'GET',
 			body,
-			text
+			text,
+			headers: req.headers
 		});
 	} catch (err) {
 		log.error(`${url} failed: ${(err as Error).stack}`);
 		send(res, JSON.stringify({ err: 1, errmsg: String((err as Error).message), data: null }));
+		return;
+	}
+
+	// The launcher page is read by a browser, not by the game: a real content
+	// type and no deflate. See src/launcher.ts.
+	if (isWeb(result)) {
+		const buf = Buffer.isBuffer(result.web) ? result.web : Buffer.from(result.web, 'utf8');
+		res.writeHead(result.status ?? 200, {
+			'Content-Type': result.type,
+			'Content-Length': buf.length,
+			'Cache-Control': 'no-store'
+		});
+		res.end(buf);
 		return;
 	}
 
@@ -172,7 +196,11 @@ function main(): void {
 		log.info(`listening       : http://${cfg.host}:${cfg.port}`);
 		log.info(`taxonomy        : ${cfg.taxonomy}`);
 		log.info(`item templates  : ${itemCount}`);
-		log.info(`stash grid      : ${cfg.stash.width} x ${cfg.stash.height}`);
+		// The real grid, read off the stash item's own template - config.json is
+		// only the fallback for a profile whose template is unreadable. See
+		// src/stash.ts; printing cfg.stash here is what hid a 10x66 fiction.
+		const grid = stash.size(store.inventory());
+		log.info(`stash grid      : ${grid.width} x ${grid.height}`);
 		log.info(
 			hasCharacter
 				? `profile         : ${profile.Info?.Nickname} (${profile._id})`

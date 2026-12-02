@@ -10,6 +10,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import cfg from '../src/config.ts';
 import * as data from '../src/data.ts';
 import * as stash from '../src/stash.ts';
+import * as bots from '../src/bots.ts';
 import type { Envelope, ItemTemplate } from '../src/types.ts';
 
 const HOST = cfg.host === '0.0.0.0' ? '127.0.0.1' : cfg.host;
@@ -376,6 +377,55 @@ async function main(): Promise<void> {
 		failed++;
 	} else {
 		console.log(`ok    all ${traders.data.length} traders carry standing.level and both categories`);
+		passed++;
+	}
+
+	// Bots. A wave only spawns anybody if SpawnPoints names a BotZone that
+	// really is in the scene - _E1FA._E004 looks it up by name and gives up
+	// with a log line if it misses. src/bots.ts has the names; this checks
+	// nothing drifted.
+	const mapDoc = JSON.parse(
+		(await request('GET', '/client/locations')).text
+	) as Envelope<{ locations: Record<string, { Id?: string; waves?: Array<{ SpawnPoints: string }> }> }>;
+	const strayWaves: string[] = [];
+	let waveCount = 0;
+	for (const loc of Object.values(mapDoc.data.locations)) {
+		const zones = loc.Id ? bots.ZONES[loc.Id] : undefined;
+		for (const wave of loc.waves ?? []) {
+			waveCount++;
+			if (!zones?.includes(wave.SpawnPoints)) {
+				strayWaves.push(`${loc.Id}: "${wave.SpawnPoints}"`);
+			}
+		}
+	}
+	if (strayWaves.length) {
+		console.log(`FAIL  waves aimed at a zone the scene has no BotZone for: ${strayWaves.join(', ')}`);
+		failed++;
+	} else {
+		console.log(`ok    all ${waveCount} bot waves point at a BotZone this build actually has`);
+		passed++;
+	}
+
+	// The launcher. Its writes must refuse a request that did not come from the
+	// page, because localhost is not a security boundary: any site open in the
+	// same browser can POST here. See src/launcher.ts.
+	const launcherState = await request('GET', '/launcher/state');
+	const unguarded = await request('POST', '/launcher/play', undefined);
+	let launcherOk = true;
+	try {
+		const parsed = JSON.parse(launcherState.text) as { server?: { port?: number } };
+		if (parsed.server?.port !== cfg.port) launcherOk = false;
+	} catch {
+		launcherOk = false;
+	}
+	if (!launcherOk) {
+		console.log('FAIL  /launcher/state did not answer with the server state');
+		failed++;
+	} else if (unguarded.status !== 403) {
+		console.log(`FAIL  /launcher/play answered ${unguarded.status} without the launcher header; it must refuse`);
+		failed++;
+	} else {
+		console.log('ok    launcher reports state and refuses writes that are not from its page');
 		passed++;
 	}
 

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alpha-ts</title>
+<!-- Inline, so the page does not ask for a favicon the server has to log. -->
+<link rel="icon" href="data:,">
+<style>
+	/* No web fonts, no CDN: the launcher has to work with the network off. */
+	:root {
+		--bg: #15161a;
+		--panel: #1c1e23;
+		--panel-2: #212329;
+		--line: #2c2f36;
+		--ink: #c8c6bd;
+		--ink-dim: #807d74;
+		--ink-bright: #e8e5db;
+		--accent: #9a8c6a;
+		--accent-bright: #c4b188;
+		--good: #7d9a6a;
+		--bad: #a85f52;
+	}
+
+	* { box-sizing: border-box; }
+
+	html, body {
+		margin: 0;
+		background: var(--bg);
+		color: var(--ink);
+		font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	body {
+		min-height: 100vh;
+		padding: 20px 24px 28px;
+		max-width: 940px;
+		margin: 0 auto;
+		background-image: radial-gradient(ellipse at 50% -10%, #23252b 0%, var(--bg) 60%);
+	}
+
+	h1, h2 {
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		margin: 0;
+	}
+
+	h1 { font-size: 15px; color: var(--ink-bright); }
+	h2 { font-size: 11px; color: var(--ink-dim); margin-bottom: 10px; }
+
+	header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--line);
+		margin-bottom: 20px;
+	}
+
+	.build { font-size: 11px; color: var(--ink-dim); letter-spacing: 0.1em; }
+
+	.status { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 18px; font-size: 11px; letter-spacing: 0.06em; }
+	.status span { color: var(--ink-dim); }
+	.status b { font-weight: 600; color: var(--ink); }
+	.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+	.dot.on { background: var(--good); box-shadow: 0 0 6px rgba(125, 154, 106, 0.6); }
+	.dot.off { background: var(--bad); }
+
+	.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+	@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+	section {
+		background: var(--panel);
+		border: 1px solid var(--line);
+		padding: 16px 18px 18px;
+	}
+
+	section.wide { grid-column: 1 / -1; }
+
+	/* --- play ------------------------------------------------------------ */
+
+	.play {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		margin-bottom: 16px;
+	}
+
+	button {
+		font: inherit;
+		color: var(--ink);
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		padding: 8px 14px;
+		cursor: pointer;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		font-size: 11px;
+		transition: border-color 0.12s, color 0.12s, background 0.12s;
+	}
+
+	button:hover:not(:disabled) { border-color: var(--accent); color: var(--ink-bright); }
+	button:disabled { opacity: 0.4; cursor: default; }
+	button[aria-pressed="true"] {
+		background: var(--accent);
+		border-color: var(--accent-bright);
+		color: #1a1b1f;
+		font-weight: 600;
+	}
+
+	#play {
+		font-size: 15px;
+		letter-spacing: 0.2em;
+		font-weight: 600;
+		padding: 15px 44px;
+		color: var(--ink-bright);
+		background: linear-gradient(#2a2c33, #202228);
+		border-color: #3a3d45;
+	}
+
+	#play:hover:not(:disabled) {
+		border-color: var(--accent-bright);
+		color: #fff;
+		background: linear-gradient(#32343c, #25272d);
+	}
+
+	/* --- character -------------------------------------------------------- */
+
+	dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 16px; margin: 0; }
+	dt { color: var(--ink-dim); font-size: 12px; }
+	dd { margin: 0; color: var(--ink-bright); }
+
+	.row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+	table { width: 100%; border-collapse: collapse; font-size: 12px; }
+	th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); }
+	th { color: var(--ink-dim); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+	td.num { color: var(--ink-bright); }
+	tr:last-child td { border-bottom: none; }
+
+	.note { font-size: 12px; color: var(--ink-dim); margin-top: 12px; }
+	.note code { color: var(--accent-bright); }
+
+	pre {
+		margin: 0;
+		font: 11px/1.6 Consolas, "Courier New", monospace;
+		color: var(--ink-dim);
+		background: #131418;
+		border: 1px solid var(--line);
+		padding: 10px 12px;
+		max-height: 190px;
+		overflow: auto;
+		white-space: pre-wrap;
+		word-break: break-all;
+	}
+
+	#toast {
+		position: fixed;
+		left: 50%;
+		bottom: 26px;
+		transform: translate(-50%, 20px);
+		background: var(--panel-2);
+		border: 1px solid var(--accent);
+		color: var(--ink-bright);
+		padding: 9px 18px;
+		font-size: 12px;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.18s, transform 0.18s;
+	}
+	#toast.show { opacity: 1; transform: translate(-50%, 0); }
+	#toast.bad { border-color: var(--bad); }
+</style>
+</head>
+<body>
+
+<header>
+	<div>
+		<h1>Escape from Tarkov</h1>
+		<div class="build">альфа 0.1.0.1191 &middot; сервер alpha-ts</div>
+	</div>
+	<div class="status" id="status"></div>
+</header>
+
+<div class="play">
+	<button id="play">Играть</button>
+	<div class="build" id="playnote"></div>
+</div>
+
+<div class="grid">
+
+	<section>
+		<h2>Персонаж</h2>
+		<dl id="character"></dl>
+	</section>
+
+	<section>
+		<h2>Издание</h2>
+		<div class="row" id="editions"></div>
+		<div class="note">Меняет тайник и подсумок. Отказывает, если вещи не влезут.</div>
+	</section>
+
+	<section class="wide">
+		<h2>Боты в оффлайн-рейде</h2>
+		<div class="row" id="presets"></div>
+		<table id="zones"></table>
+		<div class="note" id="botnote"></div>
+	</section>
+
+	<section class="wide">
+		<h2>Журнал сервера</h2>
+		<pre id="log"></pre>
+	</section>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+
+function toast(text, bad) {
+	const el = $('toast');
+	el.textContent = text;
+	el.className = 'show' + (bad ? ' bad' : '');
+	clearTimeout(el._t);
+	el._t = setTimeout(() => { el.className = ''; }, 3200);
+}
+
+// Every write carries this header. A cross-origin form post cannot set it, and
+// a cross-origin fetch would need a CORS preflight that this server refuses -
+// which is what stops any other page in the browser from starting your game.
+async function post(path, body) {
+	if (busy) return null;
+	busy = true;
+	try {
+		const res = await fetch(path, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', 'X-Alpha-Launcher': '1' },
+			body: JSON.stringify(body || {})
+		});
+		const data = await res.json();
+		if (!res.ok || data.error) {
+			toast(data.error || `ошибка ${res.status}`, true);
+			return null;
+		}
+		return data;
+	} catch (err) {
+		toast('сервер не отвечает', true);
+		return null;
+	} finally {
+		busy = false;
+	}
+}
+
+const SIDES = { Bear: 'BEAR', Usec: 'USEC', Savage: 'Дикий' };
+
+function money(n) {
+	return n.toLocaleString('ru-RU') + ' ₽';
+}
+
+function render(s) {
+	$('status').innerHTML = [
+		`<span><i class="dot on"></i>сервер <b>${s.server.host}:${s.server.port}</b></span>`,
+		`<span><i class="dot ${s.client.found ? 'on' : 'off'}"></i>клиент <b>${s.client.found ? 'найден' : 'не найден'}</b></span>`,
+		`<span><i class="dot ${s.bots.clientSwitch ? 'on' : 'off'}"></i>ПвЕ <b>${s.bots.clientSwitch ? 'включён' : 'выключен'}</b></span>`
+	].join('');
+
+	$('play').disabled = !s.client.found;
+	$('playnote').textContent = s.client.found
+		? (s.client.running ? 'игра запущена' : s.client.path)
+		: 'укажите clientDir в config.json';
+
+	const c = s.character;
+	$('character').innerHTML = c
+		? [
+				['Ник', c.nickname],
+				['Сторона', SIDES[c.side] || c.side],
+				['Уровень', c.level],
+				['Деньги', money(c.money)],
+				['Вещей', c.items],
+				['Тайник', c.stash ? `${c.stash.width}×${c.stash.height}${c.edition ? ` — ${c.edition.label}` : ''}` : '?'],
+				['Подсумок', c.secure ? `${c.secure.width}×${c.secure.height}` : 'нет']
+			].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
+		: '<dt>нет персонажа</dt><dd>игра создаст его при первом входе</dd>';
+
+	$('editions').innerHTML = s.editions.map((e) => `
+		<button data-edition="${e.name}" aria-pressed="${c && c.edition && c.edition.name === e.name}">
+			${e.label} &middot; ${e.width}×${e.height} &middot; ${e.container}
+		</button>`).join('');
+
+	$('presets').innerHTML = s.bots.presets.map((p) => `
+		<button data-preset="${p.name}" aria-pressed="${p.name === s.bots.preset}" title="${p.label}">${p.name}</button>`).join('');
+
+	const rows = Object.entries(s.bots.zones).map(([id, z]) => `
+		<tr>
+			<td>${id}</td>
+			<td class="num">${z.waves ? z.waves + ' волн' : '—'}</td>
+			<td class="num">${z.maxBots ? 'до ' + z.maxBots + ' ботов' : '—'}</td>
+			<td>${z.zones.length ? z.zones.join(', ') : 'зон по имени не нашлось — не проверено'}</td>
+		</tr>`).join('');
+	$('zones').innerHTML = `<tr><th>карта</th><th>волны</th><th>сколько</th><th>зоны спавна</th></tr>${rows}`;
+
+	$('botnote').innerHTML = s.bots.clientSwitch
+		? 'Галка <code>Включить ПвЕ</code> на экране оффлайн-рейда всё равно нужна — она решает за конкретный рейд.'
+		: 'Выключено в <code>client.config.json</code>. Нажмите пресет, чтобы включить.';
+
+	$('log').textContent = s.log.join('\n');
+}
+
+async function refresh() {
+	try {
+		const res = await fetch('/launcher/state', { cache: 'no-store' });
+		render(await res.json());
+	} catch {
+		$('status').innerHTML = '<span><i class="dot off"></i>сервер <b>не отвечает</b></span>';
+	}
+}
+
+$('play').addEventListener('click', async () => {
+	const res = await post('/launcher/play');
+	if (res) { toast('игра запускается'); setTimeout(refresh, 1200); }
+});
+
+document.addEventListener('click', async (ev) => {
+	const edition = ev.target.closest('[data-edition]');
+	if (edition) {
+		const res = await post('/launcher/edition', { name: edition.dataset.edition });
+		if (res) toast('издание изменено — перезапустите игру');
+		refresh();
+		return;
+	}
+	const preset = ev.target.closest('[data-preset]');
+	if (preset) {
+		const name = preset.dataset.preset;
+		const res = await post('/launcher/bots', { preset: name, on: name !== 'off' });
+		if (res) toast(name === 'off' ? 'боты выключены' : `боты: ${name} — перезапустите игру`);
+		refresh();
+	}
+});
+
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>

@@ -307,6 +307,8 @@ export interface RequestContext {
 	/** Parsed body, or null when there was none or it was not JSON. */
 	body: any;
 	text: string;
+	/** Lower-cased request headers. Only the launcher's CSRF guard reads them. */
+	headers?: Record<string, string | string[] | undefined>;
 }
 
 /**
@@ -317,6 +319,16 @@ export interface RequestContext {
 export interface PlainResponse {
 	plain: string;
 	holdMs?: number;
+}
+
+/**
+ * A response for the launcher page, which is read by a browser rather than by
+ * the game: a real content type and no deflate.
+ */
+export interface WebResponse {
+	web: string | Buffer;
+	type: string;
+	status?: number;
 }
 
 /** The marker a handler returns to redirect to the dead CDN. */
@@ -330,6 +342,7 @@ export type HandlerResult =
 	| Envelope<unknown>
 	| MovingResult
 	| PlainResponse
+	| WebResponse
 	| RedirectResponse
 	| Record<string, unknown>
 	| undefined;
@@ -354,6 +367,13 @@ export interface Config {
 	characterCreation: boolean;
 	clientDir?: string;
 	account?: { email?: string; password?: string };
+	/**
+	 * How busy an offline raid is. The preset lays the waves down; a
+	 * data/waves.json, when present, overrides it per location. See
+	 * src/bots.ts - the matching on/off switch lives in the client's own
+	 * client.config.json, not here.
+	 */
+	bots: { preset: string };
 	/** Absolute path of the project root. */
 	ROOT: string;
 }

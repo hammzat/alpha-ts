@@ -1255,3 +1255,151 @@ only ever had the one.
 Verified in game: `npm run profile -- edition edge` and a restart gives a
 stash the client renders at 10x60 and a secure container labelled **Gamma**
 with a 3x3 grid.
+
+## Bots: the switch was spelled wrong and the waves were empty
+
+An offline raid in this build was silent, and two independent things made it
+so. Neither is a missing feature - both are a field.
+
+### The switch has a different name than EmuTarkov thought
+
+`client.config.json` shipped with `"BotsCount": -1`. `ApplicationConfig`
+(`_E5F0`) has no such field. It has two:
+
+```csharp
+public int UsecBotCount;
+public int SavageBotCount;
+```
+
+and `MainApplication._E000` reduces them to one boolean (`MainApplication.cs:1776`):
+
+```csharp
+_botsEnabled = applicationConfig.UsecBotCount > 0
+            || applicationConfig.SavageBotCount > 0;
+```
+
+An unknown key deserializes to nothing, so both stayed 0, `_botsEnabled` was
+false, and `_E1F4._E000` returned on its first line without even constructing a
+spawner. The two counts are then handed to `LocalGame._E000` as parameters 4
+and 5 and never read again - the method stores every other argument and drops
+those - so they are an on/off switch and nothing more. 1 is as true as 100.
+
+There is a second switch: the **Включить ПвЕ** checkbox on the offline-raid
+screen writes `_botsEnabled` directly (`MainApplication.cs:1475`, `:2102`), and
+it is not pre-ticked from the config. So the config decides whether bots are
+possible and the checkbox decides whether this raid has them. Both are needed.
+
+### The waves are server data, and EmuTarkov served none
+
+`MainApplication.cs:2314` hands the location's array straight to the raid:
+
+```csharp
+localGame._E002(5, _botsEnabled, EPlayerSide.Savage, _E000.waves, ...)
+```
+
+and a wave (`_E193`) is `time_min/time_max` (seconds from raid start),
+`slots_min/slots_max`, `SpawnPoints` and `BotSide`.
+`BotsWaveSpawnScenario._E002` rolls `Random.Range(time_min, time_max + 1)` for
+the start and `Random.Range(slots_min, slots_max + 1)` for the count.
+
+Nothing else is needed from the backend. Bot *profiles* are not fetched at all:
+`_E21B._E002` loads them from the client's own Resources by name, cycling
+`Savage1`..`Savage6`, alternating `Usec0Profile`/`Usec1Profile`, and one
+`BearProfile`. All of them are in resources.assets. There is no bot endpoint to
+implement, which is why none was ever missed.
+
+### SpawnPoints has to name a real BotZone, and BSG shipped it blank
+
+When a wave's timer fires, `_E1FA._E004` looks the zone up by name, and there
+is no fallback:
+
+```csharp
+BotZone botZone = zones.FirstOrDefault(z => z.name == wave.SpawnAreaName);
+if (botZone != null) { spawn } else { Debug.LogError(...) }
+```
+
+BSG's own copies of the location definitions are inside the client, as
+Resources TextAssets named `factory41`..`factory45`, `bigmap1`..`bigmap5`,
+`develop1`..`develop5` - `LocalGame._E002` loads one at random for the player's
+spawn areas. Extracting them gives the real wave timings, but every wave in
+them carries `"SpawnPoints": ""`, because the live values came from the
+backend. So the names had to come from the scenes instead, by reading the
+length-prefixed GameObject names out of the level files:
+
+```
+level1  FactoryNavmesh   BotZone
+level2  develop          BotZoneMain, BotZoneFar
+level5  BigmapNavmesh    ZoneBrige, ZoneCrossRoad, ZoneDormitory,
+                         ZoneFactory, ZoneGasStation
+```
+
+Each sits beside the `BornPositions`, `PatrolPoint`, `CoverPoints` and `Links`
+children that are `BotZone`'s serialized fields, which is what confirms them
+rather than just matching on the word "zone". `ZoneBrige` is misspelled in the
+build and is used as stored, since the correct spelling matches nothing.
+
+`woods` is the one left open, and the first pass got it wrong. Its location
+TextAssets do exist - they are `Woods1`..`Woods6`, capitalised, which is why a
+search for `woods1` missed them and briefly suggested the map could not load at
+all. It loads; it has been played.
+
+What could not be found is a zone name. The Woods scene (level25, the sawmill)
+carries `CoverPoint` children, so it has bot navigation data, but no GameObject
+whose name contains "zone" or "bot". That is an absence of evidence, not
+evidence of absence: this search matches names, and a `BotZone` component can
+sit on a GameObject called anything. So Woods gets no waves, and whether it
+could is unverified.
+
+### What it costs
+
+Every bot of every wave is instantiated before the raid starts, not when its
+wave lands (`_E1FA._E001`): `_E0B4` builds a full Player, disables its
+renderers and parks it in a pool, and the wave timer later pulls one out, moves
+it to a spawn point and switches the renderers back on. The loading screen
+therefore pays for every bot in the raid, which is why the presets stay modest.
+
+Verified in game on Factory, with `light`: eight bots pre-created at load
+(`Savage1` through `Savage6`, then `Savage1`, `Savage2` - the cycle in
+`_E21B._E002`), and the first wave landing on time:
+
+```
+ActivateBotFromPool (0.9, 1.3, 62.8)   zoneName:BotZone
+ActivateBotFromPool (34.5, 7.5, 24.6)   zoneName:BotZone
+```
+
+Two bots, which is `slots_max` for that preset. They found the player and
+killed them.
+
+## The launcher is a page, because eft_launcher.exe cannot be fixed
+
+The shipped launcher is useless here and not for want of configuration: its
+backend host is compiled in as `http://dev-prod-01.escapefromtarkov.com` and it
+never reads `client.config.json`, so it can only ever dial a server that has
+been dead for years. (`eft_launcher.exe` ->
+`EFT_Launcher.Backend.baseUrl`, `EFT_Launcher.ViewModel.PlayCommand`.) What it
+does at the end is run
+
+```
+"Escape from Tarkov Alpha.exe" -bC5vLmcuaS5u=<base64 login> -token=<session>
+```
+
+which `src/client.ts` does instead.
+
+The replacement is served by this server at `/launcher` and opened in the
+browser's app mode - a window with a title bar and no address bar. That keeps
+the project's no-dependency rule, and it puts the launcher in the one process
+that already knows the profile, the editions, the waves and where the game
+lives.
+
+Loopback is not a security boundary: any site open in the same browser can POST
+to 127.0.0.1:1337. The writes are therefore guarded twice - they require an
+`X-Alpha-Launcher` header, which a cross-origin form post cannot set at all and
+a cross-origin fetch can only set after a CORS preflight, and no CORS headers
+are ever sent, so that preflight fails. The smoke test checks that an
+unguarded POST to `/launcher/play` comes back 403.
+
+One incidental confirmation of the design: publishing the launcher page as a
+hosted artifact and opening it from claude.ai renders it correctly and then
+reports "сервер не отвечает" on every field, because a page served from
+anywhere but this machine cannot reach the loopback port. The launcher has to
+be served locally; there is no hosted version of it.

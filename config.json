@@ -15,5 +15,8 @@
   "account": {
     "email": "alpha@tarkov.local",
     "password": "alpha"
+  },
+  "bots": {
+    "preset": "normal"
   }
 }

@@ -25,6 +25,11 @@ const DEFAULTS = {
 	// walk its own Welcome -> nickname -> side screens. See src/character.ts.
 	characterCreation: true,
 
+	// How busy an offline raid is: off / light / normal / heavy. The client's
+	// own on/off switch is SavageBotCount in its client.config.json - this only
+	// decides what the waves look like once it is on. See src/bots.ts.
+	bots: { preset: 'light' },
+
 	// Trader avatars / banners used to live on BSG's CDN. Those paths are long
 	// dead; the client tolerates the redirect, same as EmuTarkov did.
 	deadFileRedirect: 'http://prod.escapefromtarkov.com'
@@ -43,6 +48,7 @@ function load(): Config {
 		...DEFAULTS,
 		...user,
 		stash: { ...DEFAULTS.stash, ...(user.stash ?? {}) },
+		bots: { ...DEFAULTS.bots, ...(user.bots ?? {}) },
 		ROOT
 	};
 }
