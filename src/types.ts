@@ -259,7 +259,12 @@ export interface Health {
 export interface Profile {
 	Health?: Health;
 	_id: string;
-	aid?: number;
+	/**
+	 * `Profile.AccountId` (`EFT/Profile.cs:193`), a string, and read by exactly
+	 * one thing in the whole client: AlphaClientWatermark, which draws it above
+	 * the nickname. Nothing else in this build touches it.
+	 */
+	aid?: string;
 	Info?: { Nickname?: string; Experience?: number; [key: string]: unknown };
 	Inventory: Inventory;
 	/** A holder object around the list, not a bare array. */

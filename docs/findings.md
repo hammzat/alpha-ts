@@ -1589,3 +1589,36 @@ inside the serialized file are 4-byte-length-prefixed, the same framing the
 BotZone names were recovered with, so `--names` lists them without parsing the
 type tree. Every bundle in the game is now readable, which is a good deal more
 than this one bug needed.
+
+## The alpha's watermark, and the one profile field nothing else reads
+
+The build stamps the screen with the tester's identity and throws the label to
+a new random position every two seconds, which is why it seems to be everywhere
+(`EFT.UGUI/AlphaClientWatermark.cs`):
+
+    _label.text = profile.AccountId + "\n" + profile.Info.Nickname + "\n"
+                + DateTime.Now.ToString(...);
+
+    private static Vector2 _E003(int height, int width, int h, int w) {
+        System.Random random = new System.Random();
+        ...  return new Vector2(num3, num4);     // re-rolled by a 2s coroutine
+    }
+
+Three lines: account id, nickname, clock. The third is `DateTime.Now` and no
+server can touch it - the trailing `A12` is part of the format string.
+
+The useful part is the first line. `Profile.AccountId` is the profile's `aid`
+(`EFT/Profile.cs:193`, `[_E065("aid")]`), and a search of the whole decompiled
+client finds **exactly two** references to it: the field itself and this label.
+Nothing else in the build reads it. So `aid` is free text as far as this client
+is concerned, and `npm run profile -- watermark` writes it along with the
+nickname.
+
+It also survives a raid by construction: `aid` is one of the identity fields
+`src/raid.ts` deliberately leaves out of `SAVED_KEYS`, so the profile the
+client posts at the end of a raid cannot overwrite it. The smoke test sends a
+deliberately wrong `aid` through `/client/game/profile/save` to keep that true.
+
+Incidentally this corrects the type: `aid` was declared `number` in
+`src/types.ts` while both the client's DTO and every profile on disk have it
+as a string.

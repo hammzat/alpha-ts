@@ -314,6 +314,43 @@ async function main(): Promise<void> {
 			break;
 		}
 
+		case 'watermark': {
+			// The alpha stamps the screen with a tester's identity and moves it
+			// somewhere random every two seconds (AlphaClientWatermark._E003). The
+			// label is built from exactly three things:
+			//
+			//     AccountId, then a newline, then Info.Nickname, then a newline,
+			//     then DateTime.Now in a format string the label ends with
+			//
+			// so the first two lines are the server's to set and the third is the
+			// clock, which no server can touch. AccountId is the profile's `aid`,
+			// and the watermark is its only reader anywhere in the client - so the
+			// first line can say anything at all. The second line is the real
+			// nickname, shown all over the rest of the UI too, and it skips the
+			// 3-to-15-characters rule on purpose: that rule is the client's own
+			// check on the character-creation screen, and nothing re-applies it to
+			// a profile that already exists.
+			const [first, second] = process.argv.slice(3);
+			if (!first) {
+				const p = liveDoc().data[0]!;
+				console.log('the game draws, somewhere random, every two seconds:');
+				console.log(`  ${p.aid ?? '(no aid)'}`);
+				console.log(`  ${p.Info?.Nickname ?? '(no nickname)'}`);
+				console.log('  <date and time, from the clock>');
+				console.log('');
+				console.log('set it with: npm run profile -- watermark "first line" "second line"');
+				break;
+			}
+			if (!second) die('two lines are needed: npm run profile -- watermark "first" "second"');
+			if (first.length > 40 || second.length > 40) die('keep each line under 40 characters');
+			const doc = liveDoc();
+			const p = doc.data[0]!;
+			p.aid = first;
+			p.Info = { ...(p.Info ?? {}), Nickname: second };
+			await commit(doc, `watermark: ${first} / ${second}`);
+			break;
+		}
+
 		case 'nickname': {
 			if (!argument) die('nickname what?');
 			const doc = liveDoc();

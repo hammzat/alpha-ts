@@ -497,16 +497,23 @@ async function main(): Promise<void> {
 	// smaller stash.
 	const beforeSave = JSON.parse(
 		(await request('GET', '/client/game/profile/list')).text
-	) as Envelope<Array<{ Inventory: { items: unknown[] } }>>;
+	) as Envelope<Array<{ aid?: string; Inventory: { items: unknown[] } }>>;
 	const sending = structuredClone(beforeSave.data[0]);
 	const sentCount = sending.Inventory.items.length;
+	// The watermark's first line lives in `aid`, which SAVED_KEYS leaves out
+	// along with the other identity fields - so a raid must not wipe it.
+	const sentAid = sending.aid;
+	sending.aid = 'overwritten-by-the-client';
 	await request('POST', '/client/game/profile/save', { profile: sending });
 	const afterSave = JSON.parse(
 		(await request('GET', '/client/game/profile/list')).text
-	) as Envelope<Array<{ Inventory: { items: unknown[] } }>>;
+	) as Envelope<Array<{ aid?: string; Inventory: { items: unknown[] } }>>;
 	const keptCount = afterSave.data[0].Inventory.items.length;
 	if (keptCount !== sentCount) {
 		console.log(`FAIL  profile/save was sent ${sentCount} items and gave back ${keptCount}`);
+		failed++;
+	} else if (afterSave.data[0].aid !== sentAid) {
+		console.log(`FAIL  profile/save overwrote aid: ${sentAid} -> ${afterSave.data[0].aid}`);
 		failed++;
 	} else {
 		console.log(`ok    profile/save keeps every one of the ${keptCount} items it is sent`);
