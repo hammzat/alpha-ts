@@ -353,7 +353,32 @@ async function main(): Promise<void> {
 
 	const traders = JSON.parse(
 		(await request('GET', '/client/trading/api/getTradersList')).text
-	) as Envelope<Array<{ _id: string }>>;
+	) as Envelope<Array<{ _id: string; standing?: { level?: number }; sell_category?: unknown; buy_category?: unknown }>>;
+
+	// The client reads trader.standing.level with no null check, in four
+	// places, the first being the opening line of TradingPlayerPanel. Without
+	// it the trader screen half-builds: no tab is wired to a screen, so every
+	// click throws and Close() throws too - the player cannot even leave. It
+	// looks like a mock screen because the placeholder text the prefab was
+	// designed with is exactly what stays on it.
+	const broken: string[] = [];
+	for (const trader of traders.data) {
+		if (typeof trader.standing?.level !== 'number') broken.push(`${trader._id}: no standing.level`);
+		if (!Array.isArray(trader.sell_category)) broken.push(`${trader._id}: sell_category is not a list`);
+		if (!Array.isArray(trader.buy_category)) broken.push(`${trader._id}: buy_category is not a list`);
+	}
+	const one = JSON.parse(
+		(await request('GET', `/client/trading/api/getTrader/${traders.data[0]._id}`)).text
+	) as Envelope<{ standing?: { level?: number } }>;
+	if (typeof one.data?.standing?.level !== 'number') broken.push('getTrader: no standing.level');
+	if (broken.length) {
+		console.log(`FAIL  traders missing fields the client dereferences: ${broken.join(', ')}`);
+		failed++;
+	} else {
+		console.log(`ok    all ${traders.data.length} traders carry standing.level and both categories`);
+		passed++;
+	}
+
 	const unnamed: string[] = [];
 	for (const trader of traders.data) {
 		const entry = localeDoc.data.trading?.[`node_${trader._id}`];

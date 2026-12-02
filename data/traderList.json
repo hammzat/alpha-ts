@@ -64,7 +64,14 @@
           }
         }
       },
-      "sell_category": []
+      "sell_category": [],
+      "standing": {
+        "level": 1,
+        "sales_sum": 0,
+        "standing": 0,
+        "next_level": null
+      },
+      "buy_category": []
     },
     {
       "_id": "54cb57776803fa99248b456e",
@@ -128,7 +135,14 @@
           }
         }
       },
-      "sell_category": []
+      "sell_category": [],
+      "standing": {
+        "level": 1,
+        "sales_sum": 0,
+        "standing": 0,
+        "next_level": null
+      },
+      "buy_category": []
     },
     {
       "_id": "581c7af7ace78e2454d146cf",
@@ -192,7 +206,14 @@
           }
         }
       },
-      "sell_category": []
+      "sell_category": [],
+      "standing": {
+        "level": 1,
+        "sales_sum": 0,
+        "standing": 0,
+        "next_level": null
+      },
+      "buy_category": []
     },
     {
       "_id": "579dc571d53a0658a154fbec",
@@ -256,7 +277,14 @@
           }
         }
       },
-      "sell_category": []
+      "sell_category": [],
+      "standing": {
+        "level": 1,
+        "sales_sum": 0,
+        "standing": 0,
+        "next_level": null
+      },
+      "buy_category": []
     },
     {
       "_id": "581c7a7dace78e2454d146c9",
@@ -320,7 +348,14 @@
           }
         }
       },
-      "sell_category": []
+      "sell_category": [],
+      "standing": {
+        "level": 1,
+        "sales_sum": 0,
+        "standing": 0,
+        "next_level": null
+      },
+      "buy_category": []
     },
     {
       "_id": "581c79e4ace78e2454d146c5",
@@ -384,7 +419,14 @@
           }
         }
       },
-      "sell_category": []
+      "sell_category": [],
+      "standing": {
+        "level": 1,
+        "sales_sum": 0,
+        "standing": 0,
+        "next_level": null
+      },
+      "buy_category": []
     }
   ]
 }

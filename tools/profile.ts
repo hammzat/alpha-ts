@@ -167,9 +167,12 @@ function describe(doc: ProfileDocument, label: string): void {
 	console.log(`  model      ${model}`);
 	console.log(`  money      ${moneyIn(p.Inventory).toLocaleString('en-US')} RUB`);
 	console.log(`  items      ${p.Inventory.items.length}`);
+	const secure = p.Inventory.items.find((it) => it.slotId === 'SecuredContainer');
+	const box = secure ? stash.gridOf(secure._tpl) : null;
 	console.log(
 		`  stash      ${grid.width}x${grid.height}${edition ? ` - ${edition.label}` : ''}`
 	);
+	if (box) console.log(`  case       ${box.width}x${box.height} secure container`);
 	console.log(`  id         ${p._id}`);
 }
 
@@ -302,11 +305,18 @@ async function main(): Promise<void> {
 
 		case 'editions': {
 			for (const e of stash.available()) {
-				console.log(`${e.name.padEnd(13)}${`${e.width}x${e.height}`.padEnd(8)}${e.label}`);
+				const box = stash.gridOf(e.container);
+				const boxText = box ? `${box.width}x${box.height}` : '?';
+				console.log(
+					`${e.name.padEnd(13)}${`${e.width}x${e.height}`.padEnd(8)}${`case ${boxText}`.padEnd(12)}${e.label}`
+				);
 			}
 			console.log('');
-			console.log('The client has no idea editions exist - the edition was which stash');
-			console.log('template the backend put in your profile, so here it is one field.');
+			console.log('The client has no idea editions exist. An edition was two decisions the');
+			console.log('backend made about your profile - which stash template and which secure');
+			console.log('container - so here it is one command. The fourth retail container,');
+			console.log('Epsilon, does not exist in this build, so Prepare for Escape getting Beta');
+			console.log('is an inference rather than something the data says.');
 			break;
 		}
 
@@ -315,13 +325,16 @@ async function main(): Promise<void> {
 				die(`which? ${stash.available().map((e) => e.name).join(', ')}`);
 			}
 			const doc = liveDoc();
-			const { edition, outside } = stash.setEdition(doc.data[0], argument);
+			const { edition, outside, container } = stash.setEdition(doc.data[0], argument);
 			if (outside.length) {
 				die(
 					`${edition.label} is ${edition.width}x${edition.height} and these would fall outside it: ${outside.join(', ')}`
 				);
 			}
-			await commit(doc, `stash is now ${edition.label} (${edition.width}x${edition.height})`);
+			await commit(
+				doc,
+				`now ${edition.label}: stash ${edition.width}x${edition.height}, secure container ${container ? `${container.width}x${container.height}` : 'unchanged'}`
+			);
 			break;
 		}
 

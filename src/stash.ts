@@ -44,19 +44,54 @@ export interface Edition {
 	name: string;
 	/** The stash item template this edition's profile carries. */
 	tpl: string;
+	/** The secure container template - the other thing an edition decided. */
+	container: string;
 	label: string;
 }
 
+/** Secure containers, the second half of an edition. */
+export const CONTAINERS = {
+	alpha: '544a11ac4bdc2d470e8b456a',
+	beta: '5857a8b324597729ab0a0e7d',
+	gamma: '5857a8bc2459772bad15db29'
+};
+
 /**
- * Keyed by template id rather than by size, because the id is the stable fact
- * and the sizes are read out of the data. Ascending, which is the order the
- * retail editions go in.
+ * Keyed by template id rather than by size, because the ids are the stable
+ * fact and the sizes are read out of the data. Ascending, which is the order
+ * the retail editions go in.
+ *
+ * The containers are Alpha 2x2, Beta 2x3 and Gamma 3x3 - all three in this
+ * dataset, all three with a bundle on disk. Retail's fourth, Epsilon, does not
+ * exist in this build (its template id dates from 2017), so what Prepare for
+ * Escape carried in this era cannot be read off the data. Beta is the
+ * inference, not a fact.
  */
 export const EDITIONS: Edition[] = [
-	{ name: 'standard', tpl: '566abbc34bdc2d92178b4576', label: 'Standard' },
-	{ name: 'left-behind', tpl: '5811ce572459770cba1a34ea', label: 'Left Behind' },
-	{ name: 'prepare', tpl: '5811ce662459770f6f490f32', label: 'Prepare for Escape' },
-	{ name: 'edge', tpl: '5811ce772459770e9e5f9532', label: 'Edge of Darkness' }
+	{
+		name: 'standard',
+		tpl: '566abbc34bdc2d92178b4576',
+		container: CONTAINERS.alpha,
+		label: 'Standard'
+	},
+	{
+		name: 'left-behind',
+		tpl: '5811ce572459770cba1a34ea',
+		container: CONTAINERS.beta,
+		label: 'Left Behind'
+	},
+	{
+		name: 'prepare',
+		tpl: '5811ce662459770f6f490f32',
+		container: CONTAINERS.beta,
+		label: 'Prepare for Escape'
+	},
+	{
+		name: 'edge',
+		tpl: '5811ce772459770e9e5f9532',
+		container: CONTAINERS.gamma,
+		label: 'Edge of Darkness'
+	}
 ];
 
 export interface Size {
@@ -115,7 +150,7 @@ export function size(inv: Inventory): Size {
 export function setEdition(
 	profile: Profile,
 	name: string
-): { edition: Edition & Size; outside: string[] } {
+): { edition: Edition & Size; outside: string[]; container: Size | null } {
 	const edition = available().find((e) => e.name === name.toLowerCase());
 	if (!edition) {
 		const names = available()
@@ -125,21 +160,32 @@ export function setEdition(
 	}
 
 	const inv = profile.Inventory;
-	const container = inv.items.find((it) => it._id === inv.stash);
-	if (!container) throw new Error('this profile has no stash item');
+	const stashItem = inv.items.find((it) => it._id === inv.stash);
+	if (!stashItem) throw new Error('this profile has no stash item');
 
+	const secure = inv.items.find((it) => it.slotId === 'SecuredContainer');
+	const containerSize = gridOf(edition.container);
+
+	// Anything that would be left outside one of the new grids, rather than
+	// shrinking a container out from under its contents: the client would
+	// simply not show those items, which is the quietest way to lose them.
 	const outside: string[] = [];
-	for (const it of inv.items) {
-		if (it.parentId !== inv.stash || !it.location || typeof it.location !== 'object') continue;
-		const cell = it.location as { x?: number; y?: number };
-		const x = Number(cell.x ?? 0);
-		const y = Number(cell.y ?? 0);
-		if (x >= edition.width || y >= edition.height) {
-			outside.push(`${data.item(it._tpl)?._name ?? it._tpl} at ${x},${y}`);
+	const check = (parentId: string, size: Size, where: string): void => {
+		for (const it of inv.items) {
+			if (it.parentId !== parentId || !it.location || typeof it.location !== 'object') continue;
+			const cell = it.location as { x?: number; y?: number };
+			const x = Number(cell.x ?? 0);
+			const y = Number(cell.y ?? 0);
+			if (x >= size.width || y >= size.height) {
+				outside.push(`${data.item(it._tpl)?._name ?? it._tpl} at ${x},${y} in the ${where}`);
+			}
 		}
-	}
-	if (outside.length) return { edition, outside };
+	};
+	check(inv.stash, edition, 'stash');
+	if (secure && containerSize) check(secure._id, containerSize, 'secure container');
+	if (outside.length) return { edition, outside, container: containerSize };
 
-	container._tpl = edition.tpl;
-	return { edition, outside: [] };
+	stashItem._tpl = edition.tpl;
+	if (secure) secure._tpl = edition.container;
+	return { edition, outside: [], container: containerSize };
 }

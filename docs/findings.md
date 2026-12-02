@@ -1166,3 +1166,92 @@ The size now comes from the template (`src/stash.ts`), `config.json` is the
 fallback for a profile whose stash template declares no grid, and the smoke
 test holds the four editions to being present, ascending, and all named
 `hideout`.
+
+## The trader screen was a mock screen, and one missing field did it
+
+Reported as "only one trader left, and going into him I see a mock screen and
+cannot get out". All three parts of that have one cause.
+
+The trader DTO is `_E6B5` (`-.cs:73126`) and it carries
+
+```csharp
+public Standing standing;
+```
+
+which EmuTarkov's `traderList.json` has never had. Four places dereference it
+with no null check, the first being the opening line of the player panel:
+
+```csharp
+_currentRank._E000(_E001.Info.standing.level);   EFT.UGUI/TradingPlayerPanel.cs:139
+_rankPanel._E000(obj.standing.level);            EFT.UGUI/TraderInfoPanel.cs:90
+_rankPanel._E000(obj.standing.level);            TraderPanel.cs, _E002(bool)
+_loyaltyLevel.text = ... _E000.standing.level    TraderTooltip.cs:46
+```
+
+Missing from the JSON, the field deserializes to null and all four throw. What
+that produces is not an error the player can see:
+
+1. **"Cannot get out."** `TraderScreensGroup._E000` calls `_playerPanel._E001`
+   before it reaches `_tabs._E001(_buyTab, ...)`, so the exception means none
+   of the four tabs - Buy, Sell, Tasks, Services - is ever wired to a screen.
+   `Tab` holds its callbacks in plain fields and checks nothing:
+
+   ```csharp
+   public void OnPointerClick(PointerEventData eventData) {
+       if (!this.m__E001 && Interactable) { _E004(); }    // null
+   }
+   ```
+
+   So every click throws, and `Close()` throws the same way when it deselects
+   the active tab. The Back button cannot work.
+
+2. **"A mock screen."** Literally. Everything the panel would have written is
+   left as the placeholder text the Unity prefab was designed with - the
+   player sees `LVL 21`, `0.25`, `522k (spent)` against a character who is
+   level 1 with nothing sold. None of those numbers came from this server.
+
+3. **"Only one trader left."** In the list, each `TraderPanel` renders on
+   `InfoChanged` and throws as it does, so the list fills partially.
+
+The fix is `standing: { level, sales_sum, standing, next_level }` per trader.
+`next_level` may be null - the UI hides that panel - and `level` is
+presentation only here, because `loyal_level_items` in the assortments is not
+read by this build at all. `src/traders.ts` fills the field in on the way out
+as well as in the data file, along with `sell_category` and `buy_category`
+(both `string[]` in the DTO), so an edit to the dataset cannot bring the crash
+back, and the smoke test checks every trader for all three.
+
+Verified in game: the list shows all six with their real names, descriptions
+and locations; Prapor's screen opens with his goods priced and the stash
+beside them; Back returns to the list; the client log has no exceptions at all.
+The red `?` avatars are the dead BSG CDN and are expected.
+
+## Editions also decided the secure container
+
+Alongside the four stash templates, the dataset carries three secure
+containers, and the profile's `SecuredContainer` slot is the other half of
+what an edition was:
+
+```
+544a11ac4bdc2d470e8b456a  Контейнер Альфа   2x2   created 2014-10-24
+5857a8b324597729ab0a0e7d  Beta container    2x3   created 2016-12-19
+5857a8bc2459772bad15db29  Gamma container   3x3   created 2016-12-19
+```
+
+All three point their `Prefab` at `item_meds_first_aid_box.bundle` - in this
+era the containers had no model of their own and borrowed the first aid box.
+Retail's fourth, Epsilon, is absent: its template id dates from 2017. So what
+Prepare for Escape carried in this era cannot be read off the data, and this
+project's choice of Beta for it is an inference, flagged as one in
+`npm run profile -- editions`.
+
+The shipped profile is a consistent **Standard** edition by both markers - the
+10x20 stash and the Alpha container - which is worth saying because the kit
+around it (SV-98, AK-74N, a keycard, 250 000) reads like a developer profile.
+Whether BSG varied the starting kit by edition is not answerable from this
+build: the kit comes from the profile the backend hands out, and EmuTarkov
+only ever had the one.
+
+Verified in game: `npm run profile -- edition edge` and a restart gives a
+stash the client renders at 10x60 and a secure container labelled **Gamma**
+with a 3x3 grid.

@@ -8,6 +8,7 @@ import * as store from './profile.ts';
 import * as inventory from './inventory.ts';
 import * as economy from './economy.ts';
 import * as character from './character.ts';
+import * as traders from './traders.ts';
 import * as envelope from './envelope.ts';
 import { ok } from './envelope.ts';
 import type {
@@ -59,15 +60,7 @@ function now(): number {
  */
 const NOTIFIER_PING = JSON.stringify({ type: 'ping', EventId: 'ping' });
 
-function trader(id: string) {
-	const list = data.json<Envelope<Array<Record<string, unknown>>>>('traderList.json').data;
-	const found = list.find((t) => t._id === id);
-	if (!found) {
-		log.warn(`no trader ${id} in traderList.json`);
-		return ok(null);
-	}
-	return ok(found);
-}
+
 
 /**
  * JsonType.LocationWeatherTime - what /client/weather2 must return.
@@ -335,7 +328,9 @@ const exact: Record<string, (ctx: RequestContext) => HandlerResult> = {
 	'/client/quest/list': () => data.raw('quest_list.json'),
 	'/client/game/bot/generate': () => data.raw('bot_generate.json'),
 	'/client/server/list': () => data.raw('serverList.json'),
-	'/client/trading/api/getTradersList': () => data.raw('traderList.json'),
+	// Served through src/traders.ts, which guarantees the `standing` object
+	// the client dereferences without checking.
+	'/client/trading/api/getTradersList': () => traders.listJson(),
 	// Build 0.1.0.1191 asks for weather2; weather is kept for older builds.
 	'/client/weather': weather,
 	'/client/weather2': weather,
@@ -390,7 +385,7 @@ const patterns: Route[] = [
 	},
 	{
 		re: /^\/client\/trading\/api\/getTrader\/(.+)$/,
-		handler: (_ctx, m) => trader(data.safeName(m[1]))
+		handler: (_ctx, m) => traders.one(data.safeName(m[1]))
 	},
 
 	/**
