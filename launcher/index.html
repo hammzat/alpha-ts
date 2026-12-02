@@ -63,6 +63,7 @@
 	}
 
 	.build { font-size: 11px; color: var(--ink-dim); letter-spacing: 0.1em; }
+	.alarm { font-size: 13px; color: #d98b6a; max-width: 52ch; line-height: 1.5; }
 
 	.status { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 18px; font-size: 11px; letter-spacing: 0.06em; }
 	.status span { color: var(--ink-dim); }
@@ -190,6 +191,7 @@
 <div class="play">
 	<button id="play">Играть</button>
 	<div class="build" id="playnote"></div>
+	<div class="alarm" id="alarm" hidden></div>
 </div>
 
 <div class="grid">
@@ -287,6 +289,15 @@ function render(s) {
 			: h.hurt.length
 				? `ранен: ${h.hurt.join(', ')}`
 				: 'в порядке';
+
+	// One weapon in this build has no shellport node in its prefab, and the raid
+	// throws while drawing it - the deploy screen then stays up for good. The
+	// server derives the list from the prefabs themselves; see src/weapons.ts.
+	const bad = s.character && s.character.weapon;
+	$('alarm').hidden = !bad;
+	if (bad) {
+		$('alarm').innerHTML = `В руках <strong>${bad.label}</strong> — с ней рейд не стартует: в её префабе нет узла shellport, и игра падает прямо в корутине высадки — экран высадки так и остаётся висеть. Возьми другой ствол.`;
+	}
 
 	const c = s.character;
 	$('character').innerHTML = c

@@ -6,6 +6,7 @@ import cfg from './src/config.ts';
 import * as log from './src/log.ts';
 import * as raid from './src/raid.ts';
 import * as stash from './src/stash.ts';
+import * as weapons from './src/weapons.ts';
 import * as data from './src/data.ts';
 import * as store from './src/profile.ts';
 import * as routes from './src/routes.ts';
@@ -212,6 +213,15 @@ function main(): void {
 		// client ever heals one - see src/raid.ts.
 		const mended = raid.healStored();
 		if (mended.length) log.info(`character       : ${mended.join(', ')}`);
+		// One weapon in this build crashes the raid's own start coroutine when it
+		// is drawn, which looks like the deploy screen never going away. See
+		// src/weapons.ts.
+		const unusable = weapons.held(store.inventory());
+		if (unusable) {
+			log.warn(
+				`the character is carrying ${unusable.label} in ${unusable.slot}, which this build cannot take into a raid - equip something else (npm run check-weapons)`
+			);
+		}
 		log.info('waiting for the client ...');
 	});
 }

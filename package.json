@@ -17,6 +17,8 @@
     "check-bundles": "node tools/check-bundles.ts",
     "typecheck": "tsc",
     "check-locale": "node tools/check-locale.ts",
+    "check-weapons": "node tools/check-weapons.ts",
+    "unbundle": "node tools/unbundle.ts",
     "check-stash": "node tools/check-stash.ts",
     "seed-money": "node tools/seed-money.ts",
     "bots": "node tools/bots.ts"

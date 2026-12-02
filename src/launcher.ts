@@ -35,6 +35,7 @@ import path from 'node:path';
 import cfg from './config.ts';
 import * as store from './profile.ts';
 import * as stash from './stash.ts';
+import * as weapons from './weapons.ts';
 import * as bots from './bots.ts';
 import * as client from './client.ts';
 import * as log from './log.ts';
@@ -107,7 +108,8 @@ function state(): Record<string, unknown> {
 					stash: grid,
 					edition: edition ? { name: edition.name, label: edition.label } : null,
 					secure: box,
-					health: health(profile)
+					health: health(profile),
+					weapon: weapons.held(inv)
 				}
 			: null,
 		editions: stash.available().map((e) => {

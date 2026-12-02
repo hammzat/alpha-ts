@@ -1508,3 +1508,84 @@ Three smaller findings fell out of looking:
   overwrites that too. Skipping the box means patching the assembly or the UI
   scene; it is not reachable over the wire. The toggle does stay ticked for the
   rest of the session once set, so it is one click per launch.
+
+## The deploy screen that never goes away: one weapon, one missing node
+
+The symptom was precise and that is what made it findable: after the deploy
+countdown the loading screen stays up, but the player is clearly already in the
+world - the HUD is drawn and the crouch indicator works.
+
+The client log gives the whole thing away. One exception, inside the raid's own
+start coroutine:
+
+    NullReferenceException: Object reference not set to an instance of an object
+      at EFT.Firearms. ()
+      at EFT.Firearms. (ProceduralWeaponAnimation, ContainerCollectionView, Boolean, Transform)
+      at EFT.Player+FirearmController.[FirearmController] (EFT.Player, Weapon)
+      ...
+      at EFT.Player.Proceed (Weapon weapon, ...)
+      at EFT.Player.TryProceed (Item item, ...)
+      at EFT.PlayerOwner. ()
+      at EFT.GamePlayerOwner. ()
+      at EFT.LocalGame. ()
+      at EFT.LocalGame+.MoveNext ()
+      at UnityEngine.SetupCoroutine.InvokeMoveNext (...)
+
+followed by `Player.FixedUpdate` throwing out of `Animator:Update` on every
+physics frame afterwards. The raid equips the primary weapon from inside the
+coroutine that starts it, so a throw there does not merely fail to draw a gun -
+it ends the coroutine. Everything after that step never runs, and taking the
+deploy screen down is one of those steps. The player is left standing in a
+finished world behind a screen that will never close, with a half-built
+weapon controller grinding out an exception sixty times a second.
+
+What throws is the first thing `Firearms._E1F2` does (`EFT/Firearms.cs:123`):
+
+    this.m__E004 = _E5BB._E015(this.m__E00B, _E914._E000(53519));
+    this.m__E00C = this.m__E004.localPosition;
+
+`_E5BB._E015` is a recursive find-child-by-name that **returns null when
+nothing matches** (`-.cs:63367`), and nothing checks. The node it wants is
+where the spent case is spawned and thrown from - `m__E004` is handed to
+`AmmoPoolObject`, and `m__E004.localPosition - m__E00C` (its travel since the
+weapon was built) scales the ejection velocity three times further down, with
+`ShellExtractionData` for the rest. The name is `shellport`.
+
+**Exactly one weapon prefab in this build has no `shellport`.** The MR-43E-1C -
+`weapon_izhmeh_mr43e-1c_12g`, `5580223e4bdc2d1c128b457f` - is a double-barrel,
+and carries `shellport_0001` and `shellport_002` instead, one per barrel, and
+numbered inconsistently at that. All 21 others have the plain name. So this is
+a data bug in the alpha: that shotgun cannot be taken into a raid at all, and
+no server can mend it. `npm run check-weapons` derives the list from the
+prefabs rather than asserting it, the launcher says so before the player walks
+into it, and the server warns at startup.
+
+Two things that were nearly mistaken for the cause and are not:
+
+- `Could not add item SKS Standard Rearsight to container slot mod_sight_rear in
+  item Saiga 12ga ... Add method returned false` appears three times just
+  before. The line above it is `Savage6`: it is a **bot** profile, loaded from
+  the client's own Resources, and BSG shipped it with a rear sight the slot
+  filter rejects. The mod is dropped and the bot is fine.
+- The MR-133, the TT and the P226 have no `fireport` node either, which looked
+  promising for a while - but those are exactly the weapons the bots built
+  successfully in the same log. Bots go through a third-person path that never
+  touches `ProceduralWeaponAnimation`. Only the player's own first-person draw
+  reaches `Firearms._E1F2`.
+
+### How the prefabs were read: the bundles are XOR 0x47
+
+None of this needed a disassembler, only the bundle. The client's asset bundles
+are XOR-encrypted with a single byte:
+
+    12 29 2e 33 3e 01 14   ^ 0x47 = "UnityFS"
+
+and the runs of 0x47 that pad the header are zero bytes, which is how the key
+was read off a hex dump. Underneath is an ordinary Unity 5.3.6p5 bundle,
+format 6, directory and data block compressed with LZ4HC (`flags` 0x43).
+`tools/unbundle.ts` does the XOR, parses the header and decompresses the
+blocks in forty lines of LZ4 and no dependency; GameObject and Transform names
+inside the serialized file are 4-byte-length-prefixed, the same framing the
+BotZone names were recovered with, so `--names` lists them without parsing the
+type tree. Every bundle in the game is now readable, which is a good deal more
+than this one bug needed.

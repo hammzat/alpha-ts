@@ -12,6 +12,7 @@ import * as data from '../src/data.ts';
 import * as stash from '../src/stash.ts';
 import * as bots from '../src/bots.ts';
 import * as raid from '../src/raid.ts';
+import * as weapons from '../src/weapons.ts';
 import type { Envelope, ItemTemplate } from '../src/types.ts';
 
 const HOST = cfg.host === '0.0.0.0' ? '127.0.0.1' : cfg.host;
@@ -509,6 +510,31 @@ async function main(): Promise<void> {
 		failed++;
 	} else {
 		console.log(`ok    profile/save keeps every one of the ${keptCount} items it is sent`);
+		passed++;
+	}
+
+	// The one weapon that cannot be drawn in a raid. Firearms._E1F2 finds a
+	// child named "shellport" and reads its position with no null check, the
+	// raid draws the primary from inside its own start coroutine, and the throw
+	// stops everything after it - the deploy screen included. src/weapons.ts.
+	const carrying = (tpl: string) =>
+		weapons.held({ items: [{ _id: 'x', _tpl: tpl, slotId: 'FirstPrimaryWeapon' }] } as unknown as Parameters<typeof weapons.held>[0]);
+	const mr43 = carrying('5580223e4bdc2d1c128b457f');
+	const ak = carrying('5644bd2b4bdc2d3b4c8b4572');
+	const state = JSON.parse((await request('GET', '/launcher/state')).text) as {
+		character?: { weapon?: unknown } | null;
+	};
+	if (!mr43 || mr43.label !== 'МР-43Е-1С') {
+		console.log('FAIL  the MR-43E-1C is not reported as unusable');
+		failed++;
+	} else if (ak) {
+		console.log(`FAIL  the AK-74N is reported as unusable: ${ak.label}`);
+		failed++;
+	} else if (state.character && !('weapon' in state.character)) {
+		console.log('FAIL  the launcher state says nothing about the weapon being carried');
+		failed++;
+	} else {
+		console.log('ok    the weapon that breaks the deploy screen is named, and only it');
 		passed++;
 	}
 
