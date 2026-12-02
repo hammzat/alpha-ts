@@ -21,6 +21,10 @@ const DEFAULTS = {
 	logRequests: true,
 	logBodies: false,
 
+	// With no save on disk, report an empty profile list and let the client
+	// walk its own Welcome -> nickname -> side screens. See src/character.ts.
+	characterCreation: true,
+
 	// Trader avatars / banners used to live on BSG's CDN. Those paths are long
 	// dead; the client tolerates the redirect, same as EmuTarkov did.
 	deadFileRedirect: 'http://prod.escapefromtarkov.com'

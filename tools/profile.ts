@@ -31,6 +31,7 @@ import path from 'node:path';
 
 import cfg from '../src/config.ts';
 import { layMoney } from '../src/inventory.ts';
+import { LOOKS, SIDES, SIDE_NAMES, bundleRoot } from '../src/character.ts';
 import type { Inventory, ProfileDocument } from '../src/types.ts';
 
 const LIVE = path.join(cfg.ROOT, 'profiles', 'profile.json');
@@ -40,41 +41,6 @@ const PRESETS = path.join(cfg.ROOT, 'data', 'presets');
 
 const ROUBLES = '5449016a4bdc2d6f028b456f';
 
-/** EPlayerSide in the client is a flags enum: Usec = 1, Bear = 2, Savage = 4. */
-const SIDES: Record<string, number> = { usec: 1, bear: 2, savage: 4 };
-const SIDE_NAMES: Record<number, string> = { 1: 'USEC', 2: 'BEAR', 4: 'Scav' };
-
-/**
- * The four character bundles each look needs - Profile.Customization is a
- * Dictionary<EBodyModelPart, ResourceKey>, and EBodyModelPart is exactly
- * Body, Feet, Head, Hands.
- *
- * These are the client's own bundles under StreamingAssets/Windows/, and each
- * one is checked to be on disk before it is written: a customization path that
- * resolves to nothing is not an error in the menu, it is a dead raid.
- */
-const PREFABS = 'assets/content/characters/character/prefabs';
-const LOOKS: Record<string, Record<string, string>> = {
-	usec: {
-		Head: `${PREFABS}/usec_head.bundle`,
-		Body: `${PREFABS}/usec_body.bundle`,
-		Feet: `${PREFABS}/usec_feet.bundle`,
-		Hands: 'assets/content/hands/usec/usec_hands_skin.bundle'
-	},
-	bear: {
-		Head: `${PREFABS}/bear_head.bundle`,
-		Body: `${PREFABS}/bear_body.bundle`,
-		Feet: `${PREFABS}/bear_feet.bundle`,
-		Hands: 'assets/content/hands/bear/bear_hands_skin.bundle'
-	},
-	scav: {
-		Head: `${PREFABS}/wild_head_1.bundle`,
-		Body: `${PREFABS}/wild_body_1.bundle`,
-		Feet: `${PREFABS}/wild_feet_1.bundle`,
-		Hands: 'assets/content/hands/wild/wild_body_1_firsthands.bundle'
-	}
-};
-
 interface Preset {
 	name?: string;
 	description?: string;
@@ -83,15 +49,6 @@ interface Preset {
 	appearance?: string;
 	money?: number;
 	customization?: Record<string, { path: string; rcid: string | null }>;
-}
-
-function bundleRoot(): string {
-	return path.join(
-		cfg.clientDir ?? '',
-		'Escape from Tarkov Alpha_Data',
-		'StreamingAssets',
-		'Windows'
-	);
 }
 
 function die(message: string): never {

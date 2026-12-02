@@ -7,6 +7,9 @@ import * as log from './log.ts';
 import * as store from './profile.ts';
 import * as inventory from './inventory.ts';
 import * as economy from './economy.ts';
+import * as character from './character.ts';
+import * as envelope from './envelope.ts';
+import { ok } from './envelope.ts';
 import type {
 	Envelope,
 	HandlerResult,
@@ -19,14 +22,8 @@ import type {
 
 export const REDIRECT: RedirectResponse = { redirect: true };
 
-export function ok<T>(payload?: T, extra?: Record<string, unknown>): Envelope<T | null> {
-	return {
-		err: 0,
-		errmsg: null,
-		data: payload === undefined ? null : payload,
-		...(extra ?? {})
-	};
-}
+// Re-exported because the whole route table and the tools build answers with it.
+export { ok };
 
 /** The URL the client itself must dial back on. */
 function backendUrl(): string {
@@ -273,8 +270,40 @@ const exact: Record<string, (ctx: RequestContext) => HandlerResult> = {
 	'/client/game/version/validate': () => ok(null),
 	'/client/game/login': login,
 	'/client/game/keepalive': () => ok(null),
-	'/client/game/profile/list': () => JSON.stringify(store.document()),
+	// An empty list is not an error to this build - it is the new-player path,
+	// and the client answers it by opening its own character creation. See
+	// src/character.ts.
+	'/client/game/profile/list': () =>
+		store.created() ? JSON.stringify(store.document()) : JSON.stringify(ok([])),
 	'/client/game/profile/select': profileSelect,
+
+	// --- character creation -------------------------------------------------
+	// Recovered by serving an empty profile list and watching what the client
+	// asked for next; the paths are encrypted strings in the assembly
+	// (_E914._E000(40750 / 40773 / 40881)), so they could not be read, only
+	// observed. src/character.ts still recognises these three calls by their
+	// bodies, which is how they were answered on the run that revealed them.
+	'/client/game/profile/nickname/reserved': () => ok(character.suggestNickname()),
+	'/client/game/profile/nickname/validate': (ctx) => {
+		const nickname = (ctx.body as { nickname?: unknown } | null)?.nickname;
+		const refusal = character.validateNickname(nickname);
+		return refusal ? envelope.refuse(refusal) : ok(null);
+	},
+	'/client/game/profile/create': (ctx) => {
+		const body = (ctx.body ?? {}) as { side?: unknown; nickname?: unknown };
+		const nickname = String(body.nickname ?? '');
+		const refusal = character.validateNickname(nickname);
+		if (refusal) return envelope.refuse(refusal);
+		// Never overwrite a character that already exists: the client only
+		// asks for this when the profile list came back empty, so getting here
+		// with a save on disk means something is out of step, and answering
+		// with the save is harmless where replacing it is not.
+		if (store.created()) {
+			log.warn('profile/create asked for, but there is already a character - returning it');
+			return ok(store.profile());
+		}
+		return ok(character.create(String(body.side ?? 'Usec'), nickname));
+	},
 	'/client/profile/status': profileStatus,
 	'/client/game/profile/items/moving': (ctx) => inventory.apply(ctx.body?.data),
 	'/client/game/profile/save': profileSave,
@@ -394,5 +423,8 @@ export function dispatch(ctx: RequestContext): HandlerResult {
 		const m = url.match(route.re);
 		if (m) return route.handler(ctx, m);
 	}
-	return undefined;
+	// The client's character creation calls three endpoints whose paths are
+	// encrypted in the assembly. They are recognised by their bodies instead,
+	// and only while there is no character yet.
+	return character.handleUnknown(ctx);
 }

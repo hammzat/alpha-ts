@@ -110,7 +110,7 @@ function handle(req: IncomingMessage, res: ServerResponse, text: string): void {
 
 	if (result === undefined) {
 		// Logged once into logs/unhandled.log so a session leaves a to-do list.
-		log.unhandledRoute(req.method ?? 'GET', url);
+		log.unhandledRoute(req.method ?? 'GET', url, text);
 		result = { err: 0, errmsg: null, data: null };
 	}
 
@@ -163,6 +163,7 @@ function main(): void {
 
 	// Fail loudly at startup rather than on the client's first request.
 	const itemCount = data.items().size;
+	const hasCharacter = store.created();
 	const profile = store.profile();
 
 	server.listen(cfg.port, cfg.host, () => {
@@ -172,7 +173,11 @@ function main(): void {
 		log.info(`taxonomy        : ${cfg.taxonomy}`);
 		log.info(`item templates  : ${itemCount}`);
 		log.info(`stash grid      : ${cfg.stash.width} x ${cfg.stash.height}`);
-		log.info(`profile         : ${profile.Info?.Nickname} (${profile._id})`);
+		log.info(
+			hasCharacter
+				? `profile         : ${profile.Info?.Nickname} (${profile._id})`
+				: 'profile         : none - the client will create the character itself'
+		);
 		log.info(`profile file    : ${store.PROFILE_FILE}`);
 		log.info('waiting for the client ...');
 	});

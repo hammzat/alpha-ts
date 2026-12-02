@@ -921,6 +921,12 @@ no more:
 /client/match/group/status      /client/match/group/exit_from_menu
 ```
 
+A **new player** adds three more, and only ever on that first run:
+`/client/game/profile/nickname/reserved`,
+`/client/game/profile/nickname/validate` and `/client/game/profile/create` -
+see the character-creation section below. `/client/locale/En` is `/Ru` on a
+client set to Russian; the same table answers both.
+
 Trader endpoints appear only when the trading screen is opened. Several
 endpoints EmuTarkov implements are never requested by 0.1.0.1191 at all -
 `/client/handbook/templates`, `/client/languages`, `/client/server/list`,
@@ -1053,15 +1059,43 @@ internal sealed class _E8FF<_E03C, _E03B>     { public _E03C side => _E000;
 - `{ "side": "Usec" | "Bear", "nickname": "..." }` → a whole `Profile`, which
   is what the client then plays with.
 
-What is *not* recovered is the three URLs: `_E914._E000(40750 / 40773 / 37337)`
-is the runtime string decryptor, so the paths only exist in memory. They do not
-need to be guessed, though - the same method that recovered the notifier DTO
-works here. Serve an empty `data` from `/client/game/profile/list`, launch the
-client, and `logs/unhandled.log` records whatever it asks for next.
+The URLs are `_E914._E000(40750 / 40773 / 40881)`, and `_E914` is the runtime
+string decryptor - a method built with `Reflection.Emit` behind control-flow
+flattening, so the paths exist only in the running process. (Two classes
+implement the session interface; the one at `-.cs:70755` loads everything from
+`Resources.Load<TextAsset>` instead of HTTP and is the offline mock, so its
+copy of these methods carries different string ids. The HTTP one at
+`-.cs:69287` is the one that matters.)
 
-Until then, `tools/profile.ts` builds characters server-side from the same
-inputs the client's own screens collect - nickname, side, appearance - which is
-why the presets in `data/presets/` are shaped that way.
+They never had to be decrypted. The three calls tell themselves apart by their
+bodies, so `src/character.ts` sniffs the body of any unrecognised endpoint
+while no character exists and answers accordingly - `{nickname}` is a
+validation, `{side, nickname}` is a creation, no body at all is a request for a
+suggestion. Serve an empty list, launch the client, and the names fall out of
+`logs/alpha-ts.log` on the way past. One run was enough:
+
+```
+GET  /client/game/profile/nickname/reserved        -> "Sokol917"
+POST /client/game/profile/nickname/validate        <- {"nickname":"Gggg123"}
+POST /client/game/profile/create                   <- {"side":"Bear","nickname":"Gggg123"}
+POST /client/game/profile/select                   <- {"uid":"5c71b934354682353958e983"}
+```
+
+All four are now real routes, and the body sniffer stays behind them as the
+thing that found them. The run that recovered them went login -> Welcome ->
+nickname -> side -> menu -> stash with **no exceptions in the client log**, and
+the character it produced is a BEAR wearing the `bear_*` bundles.
+
+The errors come back the way the nickname screen reads them: a refusal is a
+non-zero `err` with the reason in `errmsg`, because the client builds
+`Error = (err == 0) ? null : errmsg + <code text>` (`-.cs:21663`) and shows
+that string on the screen. `err: 0` with `data: null` means accepted.
+
+One other thing fell out of the same run: after creating a character this
+client asked for **`/client/locale/Ru`**, not `En`. The route pattern serves
+the same table for any locale, so nothing broke - but the claim elsewhere in
+this file that the client asks for exactly `En` was only true of the sessions
+that had been watched until then.
 
 `EPlayerSide` is a flags enum (`EFT/EPlayerSide.cs`), `Usec = 1, Bear = 2,
 Savage = 4`, and `Profile.Customization` is a

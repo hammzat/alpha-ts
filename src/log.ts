@@ -41,12 +41,16 @@ export function request(msg: string): void {
  * Every endpoint this server does not know is recorded once, so a play
  * session leaves behind an exact to-do list in logs/unhandled.log.
  */
-export function unhandledRoute(method: string, url: string): void {
+export function unhandledRoute(method: string, url: string, body?: string): void {
 	const key = `${method} ${url}`;
 	if (seenRoutes.has(key)) return;
 	seenRoutes.add(key);
-	fs.appendFileSync(UNHANDLED_FILE, `${stamp()} ${key}\n`);
-	warn(`unhandled endpoint: ${key}`);
+	// The body goes in too: for an endpoint whose name tells you nothing -
+	// every path in this client is an encrypted string - what it was sent is
+	// the only thing that identifies it.
+	const sent = body ? ` <- ${body.slice(0, 2000)}` : '';
+	fs.appendFileSync(UNHANDLED_FILE, `${stamp()} ${key}${sent}\n`);
+	warn(`unhandled endpoint: ${key}${sent}`);
 }
 
 export function unhandledAction(action: string, body: unknown): void {

@@ -83,6 +83,7 @@ const GET_ROUTES = [
 	'/client/friend/list',
 	'/client/friend/request/list/inbox',
 	'/client/mail/dialog/list',
+	'/client/game/profile/nickname/reserved',
 	'/client/trading/api/getTrader/54cb50c76803fa8b248b4571',
 	'/client/trading/api/getTraderAssort/54cb57776803fa99248b456e',
 	'/launcher/login'
@@ -195,6 +196,37 @@ async function main(): Promise<void> {
 		failed++;
 	} else {
 		console.log(`ok    POST /alpha-ts/reload  re-read the profile of ${nickname}`);
+		passed++;
+	}
+
+	// --- character creation ------------------------------------------------
+	// The client makes these three calls when the profile list comes back
+	// empty. Their paths are not in the assembly in readable form, so they
+	// were recovered by watching a run - which means a rename here would be
+	// silent, and the player would be stuck on the nickname screen.
+	const suggested = await request('GET', '/client/game/profile/nickname/reserved');
+	const name = (JSON.parse(suggested.text) as Envelope<string>).data;
+	if (check('/client/game/profile/nickname/reserved', suggested) || !name || name.length < 3) {
+		console.log(`FAIL  nickname/reserved gave ${JSON.stringify(name)}`);
+		failed++;
+	} else {
+		console.log(`ok    nickname/reserved suggests ${name}`);
+		passed++;
+	}
+
+	const good = await request('POST', '/client/game/profile/nickname/validate', {
+		nickname: 'Operative'
+	});
+	const bad = await request('POST', '/client/game/profile/nickname/validate', { nickname: 'ab' });
+	const goodDoc = JSON.parse(good.text) as Envelope<null>;
+	const badDoc = JSON.parse(bad.text) as Envelope<null>;
+	if (goodDoc.err !== 0 || badDoc.err === 0 || !badDoc.errmsg) {
+		console.log(
+			`FAIL  nickname/validate: "Operative" -> err ${goodDoc.err}, "ab" -> err ${badDoc.err} ${badDoc.errmsg}`
+		);
+		failed++;
+	} else {
+		console.log(`ok    nickname/validate accepts a name and refuses "ab": ${badDoc.errmsg}`);
 		passed++;
 	}
 

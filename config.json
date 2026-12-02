@@ -9,6 +9,7 @@
   },
   "logRequests": true,
   "logBodies": false,
+  "characterCreation": true,
   "deadFileRedirect": "http://prod.escapefromtarkov.com",
   "clientDir": "D:/games/EscapeFromTarkovAlphav0.1.0.1191",
   "account": {

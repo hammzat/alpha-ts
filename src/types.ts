@@ -336,6 +336,13 @@ export interface Config {
 	logRequests: boolean;
 	logBodies: boolean;
 	deadFileRedirect: string;
+	/**
+	 * Let the client create the character itself. With no save on disk the
+	 * server reports an empty profile list, which is the client's own
+	 * new-player path: Welcome -> nickname -> side. Set false to go back to
+	 * being handed a ready-made character seeded from data/list.json.
+	 */
+	characterCreation: boolean;
 	clientDir?: string;
 	account?: { email?: string; password?: string };
 	/** Absolute path of the project root. */
