@@ -35,7 +35,9 @@
 	body {
 		min-height: 100vh;
 		padding: 20px 24px 28px;
-		max-width: 940px;
+		/* Fits a ~960 CSS-pixel viewport, which is what launcher.bat's window
+		   comes to on a 125% display. */
+		max-width: 860px;
 		margin: 0 auto;
 		background-image: radial-gradient(ellipse at 50% -10%, #23252b 0%, var(--bg) 60%);
 	}
@@ -70,7 +72,7 @@
 	.dot.off { background: var(--bad); }
 
 	.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-	@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+	@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
 
 	section {
 		background: var(--panel);

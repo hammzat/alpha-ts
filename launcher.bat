@@ -51,9 +51,9 @@ set EDGE=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe
 if not exist "%EDGE%" set EDGE=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe
 
 if exist "%CHROME%" (
-	start "" "%CHROME%" --app=%URL% --window-size=1040,940
+	start "" "%CHROME%" --app=%URL% --window-size=1200,1000
 ) else if exist "%EDGE%" (
-	start "" "%EDGE%" --app=%URL% --window-size=1040,940
+	start "" "%EDGE%" --app=%URL% --window-size=1200,1000
 ) else (
 	start "" %URL%
 )
