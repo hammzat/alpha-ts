@@ -46,8 +46,23 @@ export function inventory(): Inventory {
 	return profile().Inventory;
 }
 
-export function reset(): void {
-	doc = structuredClone(data.json<ProfileDocument>('list.json'));
+/**
+ * Forgets the cached profile so the next read comes off disk again.
+ *
+ * The server holds the profile in memory and writes it out as it goes, so a
+ * tool that edits profiles/profile.json under a running server has its work
+ * undone by the next save. That cost an evening once. `POST /alpha-ts/reload`
+ * calls this, which is how tools/profile.ts can edit the save without the
+ * server being stopped first.
+ */
+export function reload(): void {
+	doc = null;
+}
+
+export function reset(template?: string): void {
+	doc = template
+		? (JSON.parse(fs.readFileSync(template, 'utf8')) as ProfileDocument)
+		: structuredClone(data.json<ProfileDocument>('list.json'));
 	save();
-	log.info('profile reset to data/list.json');
+	log.info(`profile reset to ${template ?? 'data/list.json'}`);
 }

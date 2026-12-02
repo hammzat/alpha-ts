@@ -1,0 +1,8 @@
+{
+	"name": "Default",
+	"description": "Exactly what the server seeds on a fresh install - EmuTarkov's own character: USEC on paper, wearing the scav model",
+	"nickname": "Dead",
+	"side": "Usec",
+	"appearance": "scav",
+	"money": 250000
+}

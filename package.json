@@ -9,7 +9,8 @@
   },
   "scripts": {
     "start": "node server.ts",
-    "reset": "node server.ts --reset-profile",
+    "profile": "node tools/profile.ts",
+    "reset": "node tools/profile.ts reset",
     "test": "node tools/smoke-test.ts && node tools/check-stash.ts",
     "setup-client": "node tools/setup-client.ts",
     "launch": "node tools/launch-client.ts",

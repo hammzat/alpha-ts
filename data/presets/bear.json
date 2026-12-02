@@ -1,0 +1,8 @@
+{
+	"name": "BEAR",
+	"description": "Private military contractor, BEAR side, full starting kit",
+	"nickname": "Medved",
+	"side": "Bear",
+	"appearance": "bear",
+	"money": 250000
+}

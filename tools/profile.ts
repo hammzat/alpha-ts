@@ -1,0 +1,377 @@
+/**
+ * Profile management: what the save is, how to change it, how to get it back.
+ *
+ *   node tools/profile.ts                       what the live save holds
+ *   node tools/profile.ts presets               characters you can start as
+ *   node tools/profile.ts new <preset> [...]    start that character
+ *   node tools/profile.ts reset                 back to data/list.json
+ *   node tools/profile.ts nickname <text>       rename, keep everything else
+ *   node tools/profile.ts side usec|bear|savage
+ *   node tools/profile.ts money <amount>
+ *   node tools/profile.ts save <name>           snapshot the live save
+ *   node tools/profile.ts load <name>           put a snapshot back
+ *   node tools/profile.ts saves                 list snapshots
+ *
+ * Flags for "new": --nickname <text>, --side <s>, --money <n>, --keep-stash
+ * (build the character but keep the stash that is already there).
+ *
+ * The live save is profiles/profile.json, seeded from data/list.json the first
+ * time the server starts. Nothing here writes data/list.json, so "reset" is
+ * always available, and the save from before every change is kept as the
+ * snapshot "previous" - one wrong command is one "load previous" from undone.
+ *
+ * The server holds the profile in memory, so every change ends with a call to
+ * POST /alpha-ts/reload. The client is handed the profile once at login and
+ * never asks again, so the game has to be restarted to see the change.
+ */
+
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+
+import cfg from '../src/config.ts';
+import { layMoney } from '../src/inventory.ts';
+import type { Inventory, ProfileDocument } from '../src/types.ts';
+
+const LIVE = path.join(cfg.ROOT, 'profiles', 'profile.json');
+const SEED = path.join(cfg.ROOT, 'data', 'list.json');
+const SAVES = path.join(cfg.ROOT, 'profiles', 'saves');
+const PRESETS = path.join(cfg.ROOT, 'data', 'presets');
+
+const ROUBLES = '5449016a4bdc2d6f028b456f';
+
+/** EPlayerSide in the client is a flags enum: Usec = 1, Bear = 2, Savage = 4. */
+const SIDES: Record<string, number> = { usec: 1, bear: 2, savage: 4 };
+const SIDE_NAMES: Record<number, string> = { 1: 'USEC', 2: 'BEAR', 4: 'Scav' };
+
+/**
+ * The four character bundles each look needs - Profile.Customization is a
+ * Dictionary<EBodyModelPart, ResourceKey>, and EBodyModelPart is exactly
+ * Body, Feet, Head, Hands.
+ *
+ * These are the client's own bundles under StreamingAssets/Windows/, and each
+ * one is checked to be on disk before it is written: a customization path that
+ * resolves to nothing is not an error in the menu, it is a dead raid.
+ */
+const PREFABS = 'assets/content/characters/character/prefabs';
+const LOOKS: Record<string, Record<string, string>> = {
+	usec: {
+		Head: `${PREFABS}/usec_head.bundle`,
+		Body: `${PREFABS}/usec_body.bundle`,
+		Feet: `${PREFABS}/usec_feet.bundle`,
+		Hands: 'assets/content/hands/usec/usec_hands_skin.bundle'
+	},
+	bear: {
+		Head: `${PREFABS}/bear_head.bundle`,
+		Body: `${PREFABS}/bear_body.bundle`,
+		Feet: `${PREFABS}/bear_feet.bundle`,
+		Hands: 'assets/content/hands/bear/bear_hands_skin.bundle'
+	},
+	scav: {
+		Head: `${PREFABS}/wild_head_1.bundle`,
+		Body: `${PREFABS}/wild_body_1.bundle`,
+		Feet: `${PREFABS}/wild_feet_1.bundle`,
+		Hands: 'assets/content/hands/wild/wild_body_1_firsthands.bundle'
+	}
+};
+
+interface Preset {
+	name?: string;
+	description?: string;
+	nickname?: string;
+	side?: string;
+	appearance?: string;
+	money?: number;
+	customization?: Record<string, { path: string; rcid: string | null }>;
+}
+
+function bundleRoot(): string {
+	return path.join(
+		cfg.clientDir ?? '',
+		'Escape from Tarkov Alpha_Data',
+		'StreamingAssets',
+		'Windows'
+	);
+}
+
+function die(message: string): never {
+	console.error(message);
+	process.exit(1);
+}
+
+/** A name safe to use as a file name, without turning "my-save" into "mysave". */
+function safe(name: string): string {
+	const clean = name.replace(/[^A-Za-z0-9._-]/g, '');
+	if (!clean || clean.startsWith('.')) die(`"${name}" is not a usable name`);
+	return clean;
+}
+
+function readDoc(file: string): ProfileDocument {
+	return JSON.parse(fs.readFileSync(file, 'utf8')) as ProfileDocument;
+}
+
+function writeDoc(file: string, doc: ProfileDocument): void {
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	fs.writeFileSync(file, JSON.stringify(doc, null, '\t'), 'utf8');
+}
+
+/** The live save, or the seed when the server has never run. */
+function liveDoc(): ProfileDocument {
+	if (fs.existsSync(LIVE)) return readDoc(LIVE);
+	console.log('no save yet - starting from data/list.json');
+	return readDoc(SEED);
+}
+
+function keepPrevious(): void {
+	if (!fs.existsSync(LIVE)) return;
+	fs.mkdirSync(SAVES, { recursive: true });
+	fs.copyFileSync(LIVE, path.join(SAVES, 'previous.json'));
+}
+
+function snapshots(): string[] {
+	if (!fs.existsSync(SAVES)) return [];
+	return fs
+		.readdirSync(SAVES)
+		.filter((f) => f.endsWith('.json'))
+		.map((f) => f.slice(0, -5))
+		.sort();
+}
+
+function presetNames(): string[] {
+	if (!fs.existsSync(PRESETS)) return [];
+	return fs
+		.readdirSync(PRESETS)
+		.filter((f) => f.endsWith('.json'))
+		.map((f) => f.slice(0, -5))
+		.sort();
+}
+
+function loadPreset(name: string): Preset {
+	const file = path.join(PRESETS, `${safe(name)}.json`);
+	if (!fs.existsSync(file)) {
+		die(`no preset "${name}". Available: ${presetNames().join(', ') || 'none'}`);
+	}
+	return JSON.parse(fs.readFileSync(file, 'utf8')) as Preset;
+}
+
+/** Asks a running server to re-read the file. Says so when nothing is up. */
+function reload(): Promise<void> {
+	const host = cfg.host === '0.0.0.0' || cfg.host === '::' ? '127.0.0.1' : cfg.host;
+	return new Promise((resolve) => {
+		const req = http.request(
+			{ host, port: cfg.port, method: 'POST', path: '/alpha-ts/reload', timeout: 2000 },
+			(res) => {
+				res.resume();
+				res.on('end', () => {
+					console.log(
+						res.statusCode === 200
+							? 'server re-read the profile - restart the game to see it'
+							: `server answered HTTP ${res.statusCode} to the reload`
+					);
+					resolve();
+				});
+			}
+		);
+		req.on('timeout', () => req.destroy());
+		req.on('error', () => {
+			console.log('server is not running - it will read the new file when it starts');
+			resolve();
+		});
+		req.end();
+	});
+}
+
+function moneyIn(inv: Inventory): number {
+	return inv.items
+		.filter((it) => it._tpl === ROUBLES && it.parentId === inv.stash)
+		.reduce((sum, it) => sum + Number(it.upd?.StackObjectsCount ?? 0), 0);
+}
+
+function describe(doc: ProfileDocument, label: string): void {
+	const p = doc.data[0];
+	const side = Number(p.Info?.Side ?? 0);
+	const custom = p.Customization as Record<string, { path?: string }> | undefined;
+	const model = String(custom?.Body?.path ?? '?')
+		.split('/')
+		.pop()!
+		.replace('.bundle', '');
+	console.log(label);
+	console.log(`  nickname   ${p.Info?.Nickname ?? '?'}`);
+	console.log(`  side       ${SIDE_NAMES[side] ?? side}`);
+	console.log(`  model      ${model}`);
+	console.log(`  money      ${moneyIn(p.Inventory).toLocaleString('en-US')} RUB`);
+	console.log(`  items      ${p.Inventory.items.length}`);
+	console.log(`  id         ${p._id}`);
+}
+
+function setNickname(doc: ProfileDocument, nickname: string): void {
+	if (!/^[A-Za-z0-9 ._-]{3,15}$/.test(nickname)) {
+		die('a nickname is 3 to 15 of: letters, digits, space, dot, underscore, dash');
+	}
+	const p = doc.data[0];
+	p.Info = { ...(p.Info ?? {}), Nickname: nickname };
+}
+
+function setSide(doc: ProfileDocument, side: string): void {
+	const value = SIDES[side.toLowerCase()];
+	if (value === undefined) die(`side is usec, bear or savage, not "${side}"`);
+	const p = doc.data[0];
+	p.Info = { ...(p.Info ?? {}), Side: value };
+}
+
+function setLook(doc: ProfileDocument, look: string): void {
+	const parts = LOOKS[look.toLowerCase()];
+	if (!parts) die(`appearance is usec, bear or scav, not "${look}"`);
+	const root = bundleRoot();
+	const missing = Object.values(parts).filter((rel) => !fs.existsSync(path.join(root, rel)));
+	if (missing.length) {
+		die(`this client has no ${missing.join(', ')} - check "clientDir" in config.json`);
+	}
+	const custom: Record<string, { path: string; rcid: string | null }> = {};
+	for (const [part, rel] of Object.entries(parts)) custom[part] = { path: rel, rcid: null };
+	doc.data[0].Customization = custom;
+}
+
+function setMoney(doc: ProfileDocument, amount: number): void {
+	if (!Number.isFinite(amount) || amount < 0) die(`"${amount}" is not an amount of money`);
+	const result = layMoney(doc.data[0].Inventory, Math.round(amount));
+	if (result.left > 0) {
+		console.log(`  stash full: ${result.left.toLocaleString('en-US')} RUB did not fit`);
+	}
+}
+
+function flag(name: string): string | null {
+	const i = process.argv.indexOf(`--${name}`);
+	return i === -1 ? null : (process.argv[i + 1] ?? null);
+}
+
+async function commit(doc: ProfileDocument, what: string): Promise<void> {
+	keepPrevious();
+	writeDoc(LIVE, doc);
+	console.log('');
+	describe(doc, what);
+	console.log('');
+	await reload();
+}
+
+async function main(): Promise<void> {
+	const [command, argument] = process.argv.slice(2);
+
+	switch (command ?? 'show') {
+		case 'show': {
+			describe(
+				liveDoc(),
+				fs.existsSync(LIVE) ? 'profiles/profile.json' : 'data/list.json (never started)'
+			);
+			console.log('');
+			console.log(`  presets    ${presetNames().join(', ') || '(none)'}`);
+			console.log(`  snapshots  ${snapshots().join(', ') || '(none)'}`);
+			break;
+		}
+
+		case 'presets': {
+			for (const id of presetNames()) {
+				const preset = JSON.parse(
+					fs.readFileSync(path.join(PRESETS, `${id}.json`), 'utf8')
+				) as Preset;
+				console.log(`${id.padEnd(10)}${preset.name ?? id}`);
+				if (preset.description) console.log(`${' '.repeat(10)}${preset.description}`);
+			}
+			break;
+		}
+
+		case 'new': {
+			if (!argument) die('which preset? try: node tools/profile.ts presets');
+			const preset = loadPreset(argument);
+			const keepStash = process.argv.includes('--keep-stash');
+			const doc = keepStash ? liveDoc() : readDoc(SEED);
+
+			const nickname = flag('nickname') ?? preset.nickname;
+			const side = flag('side') ?? preset.side;
+			const amount = flag('money') ?? preset.money;
+
+			if (nickname) setNickname(doc, nickname);
+			if (side) setSide(doc, side);
+			if (preset.customization) doc.data[0].Customization = preset.customization;
+			else if (preset.appearance) setLook(doc, preset.appearance);
+			if (amount !== undefined && amount !== null) setMoney(doc, Number(amount));
+
+			await commit(
+				doc,
+				`new character from preset "${safe(argument)}"${keepStash ? ', stash kept' : ''}`
+			);
+			break;
+		}
+
+		case 'reset': {
+			await commit(readDoc(SEED), 'reset to data/list.json');
+			break;
+		}
+
+		case 'nickname': {
+			if (!argument) die('nickname what?');
+			const doc = liveDoc();
+			setNickname(doc, process.argv.slice(3).join(' '));
+			await commit(doc, 'renamed');
+			break;
+		}
+
+		case 'side': {
+			if (!argument) die('side usec, bear or savage?');
+			const doc = liveDoc();
+			setSide(doc, argument);
+			await commit(doc, 'side changed - the model is left alone, use "new" to change both');
+			break;
+		}
+
+		case 'money': {
+			if (!argument) die('how much?');
+			const doc = liveDoc();
+			setMoney(doc, Number(argument));
+			await commit(doc, 'money set');
+			break;
+		}
+
+		case 'save': {
+			if (!argument) die('save it under what name?');
+			if (!fs.existsSync(LIVE)) die('there is no save yet');
+			fs.mkdirSync(SAVES, { recursive: true });
+			fs.copyFileSync(LIVE, path.join(SAVES, `${safe(argument)}.json`));
+			console.log(`snapshot "${safe(argument)}" written`);
+			break;
+		}
+
+		case 'load': {
+			if (!argument) die(`load which? ${snapshots().join(', ') || 'there are none'}`);
+			const file = path.join(SAVES, `${safe(argument)}.json`);
+			if (!fs.existsSync(file)) {
+				die(`no snapshot "${argument}". Have: ${snapshots().join(', ') || 'none'}`);
+			}
+			await commit(readDoc(file), `restored snapshot "${safe(argument)}"`);
+			break;
+		}
+
+		case 'saves': {
+			const names = snapshots();
+			if (!names.length) console.log('no snapshots yet');
+			for (const name of names) {
+				const file = path.join(SAVES, `${name}.json`);
+				const when = fs.statSync(file).mtime.toISOString().replace('T', ' ').slice(0, 16);
+				const p = readDoc(file).data[0];
+				const cash = moneyIn(p.Inventory).toLocaleString('en-US');
+				console.log(
+					`${name.padEnd(18)}${when}  ${p.Info?.Nickname ?? '?'}, ${cash} RUB, ${p.Inventory.items.length} items`
+				);
+			}
+			break;
+		}
+
+		default:
+			die(`no such command "${command}" - run it with no arguments for the list`);
+	}
+}
+
+main().catch((err) => {
+	console.error(err);
+	process.exit(1);
+});

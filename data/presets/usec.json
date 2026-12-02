@@ -1,0 +1,8 @@
+{
+	"name": "USEC",
+	"description": "Private military contractor, USEC side, full starting kit",
+	"nickname": "Operative",
+	"side": "Usec",
+	"appearance": "usec",
+	"money": 250000
+}

@@ -122,6 +122,48 @@ export function findFreeSlot(grid: number[][], w: number, h: number): { x: numbe
 	return null;
 }
 
+/**
+ * Replaces the loose money in a stash with `amount` roubles, split into as
+ * many stacks as it takes and placed only in cells that are genuinely free.
+ *
+ * Worth a named function because doing it by eye went wrong once: the occupied
+ * cells were worked out from each item's top-left corner alone, four of five
+ * stacks landed under a rifle, and the client dropped them with
+ * "Could not add item ... to container grid hideout" - so the player started
+ * with a tenth of the money and a displaced pistol. The grid is rebuilt after
+ * every stack, because the stack just placed takes a cell too.
+ */
+export function layMoney(
+	inv: Inventory,
+	amount: number
+): { placed: number; left: number; had: number } {
+	const roubles = economy.ROUBLES;
+	const before = inv.items.filter((it) => it._tpl === roubles && it.parentId === inv.stash);
+	const had = before.reduce((sum, it) => sum + Number(it.upd?.StackObjectsCount ?? 0), 0);
+	const gone = new Set(before.map((it) => it._id));
+	inv.items = inv.items.filter((it) => !gone.has(it._id));
+
+	const max = Number(data.item(roubles)?._props?.StackMaxSize ?? 50000);
+	let left = amount;
+	let placed = 0;
+	while (left > 0) {
+		const slot = findFreeSlot(stashGrid(inv), 1, 1);
+		if (!slot) break;
+		const stack = Math.min(max, left);
+		inv.items.push({
+			_id: genId(),
+			_tpl: roubles,
+			parentId: inv.stash,
+			slotId: 'hideout',
+			location: { x: slot.x, y: slot.y, r: 0 },
+			upd: { StackObjectsCount: stack }
+		});
+		left -= stack;
+		placed++;
+	}
+	return { placed, left, had };
+}
+
 function findItem(items: InventoryItem[], id: string | undefined): InventoryItem | null {
 	return items.find((it) => it._id === id) ?? null;
 }

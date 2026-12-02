@@ -993,4 +993,81 @@ There is a second trap behind the first. The server keeps the profile in
 memory and writes it out as it goes, so editing `profiles/profile.json` while
 it is running changes nothing: the next save puts the old contents back. The
 first fix looked like it had failed for the same reason the original bug was
-hard to see. **Stop the server before touching a profile on disk.**
+hard to see. **Stop the server before touching a profile on disk** - or tell
+it to let go: `POST /alpha-ts/reload` drops the in-memory copy and re-reads the
+file, and `tools/profile.ts` calls it after every write. The client still has
+to be restarted either way; it is handed the profile once at login and never
+asks again.
+
+## The client can create a character itself, if the server says there are none
+
+`data/list.json` is the only starting profile this server ships, and for a
+while it looked like the only way to have another one was to write it. It is
+not. The client has a character-creation flow of its own, and the condition
+that triggers it is on our side of the wire.
+
+`MainApplication.cs:1300` — the `/client/globals` callback, continuing past
+the `ItemPresets` crash this project started with:
+
+```csharp
+this._E001._backEnd.Session._E264(delegate(Result<Profile[]> result)  // profile/list
+{
+    if (result.Succeed)
+    {
+        if (result.Value == null || result.Value.Length <= 0)
+            this._E001._E007();                                  // create a character
+        else
+            this._E001.StartCoroutine(this._E001._E008());       // go to the menu
+    }
+    ...
+```
+
+So an **empty** profile list is not an error state - it is the new-player
+path. `_E007()` (`MainApplication.cs:1984`) closes the loading screen and hands
+control to `_E61B` (`-.cs:65299`), which walks three screens in order:
+`WelcomeScreen`, `SetNicknameScreen`, `SideSelectionScreen`. Three session
+calls hang off them (`-.cs:70755`):
+
+```csharp
+public void _E261(_E8D6<string> _E000)                  // suggested nickname
+    => this._E000(_E914._E000(40750), _E000);
+
+public void _E260(string _E000, _E8D5 _E001)            // validate a nickname
+    => this._E001(_E914._E000(40773), cb, new _E8FE<string>(_E000));
+
+public void _E263(EPlayerSide _E000, string _E001, _E8D6<Profile> _E002)   // create
+    => this._E000(_E914._E000(37337), cb, new _E8FF<string, string>(_E000.ToString(), _E001));
+```
+
+The request bodies survive obfuscation, because they are anonymous types and
+their property names are what goes on the wire (`-.cs:86720`, `-.cs:86756`):
+
+```csharp
+internal sealed class _E8FE<_E03B>            { public _E03B nickname => _E000; }
+internal sealed class _E8FF<_E03C, _E03B>     { public _E03C side => _E000;
+                                                public _E03B nickname => _E001; }
+```
+
+- `{ "nickname": "..." }` → a string: empty means accepted, anything else is
+  shown on the nickname screen as the reason it was not.
+- `{ "side": "Usec" | "Bear", "nickname": "..." }` → a whole `Profile`, which
+  is what the client then plays with.
+
+What is *not* recovered is the three URLs: `_E914._E000(40750 / 40773 / 37337)`
+is the runtime string decryptor, so the paths only exist in memory. They do not
+need to be guessed, though - the same method that recovered the notifier DTO
+works here. Serve an empty `data` from `/client/game/profile/list`, launch the
+client, and `logs/unhandled.log` records whatever it asks for next.
+
+Until then, `tools/profile.ts` builds characters server-side from the same
+inputs the client's own screens collect - nickname, side, appearance - which is
+why the presets in `data/presets/` are shaped that way.
+
+`EPlayerSide` is a flags enum (`EFT/EPlayerSide.cs`), `Usec = 1, Bear = 2,
+Savage = 4`, and `Profile.Customization` is a
+`Dictionary<EBodyModelPart, ResourceKey>` over exactly `Body, Feet, Head,
+Hands` (`-.cs:53338`, `EFT/EBodyModelPart.cs`). The bundles for all three looks
+ship with the client: `usec_head/body/feet` and `usec_hands_skin`,
+`bear_head/body/feet` and `bear_hands_skin`, and the `wild_*` set the starting
+profile uses. EmuTarkov's character is USEC by `Side` and a scav by model - a
+detail nobody would notice from the data alone.

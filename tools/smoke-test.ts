@@ -181,6 +181,23 @@ async function main(): Promise<void> {
 		passed++;
 	}
 
+	// Not a client route: tools/profile.ts writes profiles/profile.json and
+	// then asks the server to drop its in-memory copy. If this breaks, every
+	// profile edit silently does nothing - the running server just writes the
+	// old profile back over the new file on its next save.
+	const reloaded = await request('POST', '/alpha-ts/reload');
+	const reloadProblem = check('/alpha-ts/reload', reloaded);
+	const nickname = reloadProblem
+		? null
+		: (JSON.parse(reloaded.text) as Envelope<{ nickname: string | null }>).data?.nickname;
+	if (reloadProblem || !nickname) {
+		console.log(`FAIL  POST /alpha-ts/reload  (${reloadProblem ?? 'no nickname in the answer'})`);
+		failed++;
+	} else {
+		console.log(`ok    POST /alpha-ts/reload  re-read the profile of ${nickname}`);
+		passed++;
+	}
+
 	// --- economy -----------------------------------------------------------
 	// EmuTarkov priced every offer at one rouble, never charged for it, and
 	// quoted sell prices only for the items the starting profile happened to

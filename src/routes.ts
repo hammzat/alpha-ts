@@ -279,6 +279,20 @@ const exact: Record<string, (ctx: RequestContext) => HandlerResult> = {
 	'/client/game/profile/items/moving': (ctx) => inventory.apply(ctx.body?.data),
 	'/client/game/profile/save': profileSave,
 
+	// --- alpha-ts's own control channel -------------------------------------
+	// Not part of the client's API. The server keeps the profile in memory and
+	// writes it out as it goes, so a tool that edits profiles/profile.json
+	// under a running server has its work undone by the next save. tools/
+	// profile.ts calls this after writing, and the server re-reads the file.
+	// The client must still be restarted: it was handed the old profile at
+	// login and never asks again.
+	'/alpha-ts/reload': () => {
+		store.reload();
+		const p = store.profile();
+		log.info(`profile re-read from disk: ${p.Info?.Nickname} (${p._id})`);
+		return ok({ nickname: p.Info?.Nickname ?? null, items: p.Inventory.items.length });
+	},
+
 	// --- static game data ---------------------------------------------------
 	'/client/items': () => data.raw('items.json'),
 	'/client/items/characteristics': () => data.raw('characteristics.json'),

@@ -1,0 +1,8 @@
+{
+	"name": "Scav",
+	"description": "Scavenger: the wild model, Savage side, little money",
+	"nickname": "Scav",
+	"side": "Savage",
+	"appearance": "scav",
+	"money": 50000
+}
