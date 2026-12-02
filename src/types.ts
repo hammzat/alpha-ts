@@ -234,7 +234,30 @@ export interface Inventory {
 	[key: string]: unknown;
 }
 
+/** A current/maximum pair, as the client's LimitedValue serializes. */
+export interface Gauge {
+	CurrAndMaxValue?: { CurrentValue?: number; MaxValue?: number };
+	[key: string]: unknown;
+}
+
+/**
+ * What the client knows about the character's body. It is written back at the
+ * end of every raid and read at the start of the next one, so a death stored
+ * here is permanent unless the server mends it - see src/raid.ts.
+ */
+export interface Health {
+	IsAlive?: boolean;
+	DestroyedParts?: string[];
+	EffectInfoList?: unknown[];
+	StimulatorInfoList?: unknown[];
+	BodyPartsHealth?: Record<string, Gauge>;
+	HydrationLimitedValue?: Gauge;
+	EnergyLimitedValue?: Gauge;
+	[key: string]: unknown;
+}
+
 export interface Profile {
+	Health?: Health;
 	_id: string;
 	aid?: number;
 	Info?: { Nickname?: string; Experience?: number; [key: string]: unknown };
@@ -374,6 +397,13 @@ export interface Config {
 	 * client.config.json, not here.
 	 */
 	bots: { preset: string };
+	/**
+	 * Coming back from a raid. `heal` puts the character back on their feet -
+	 * alive, every part at its maximum, no destroyed limbs. Without it a death
+	 * is permanent, because the client stores IsAlive in the profile and nothing
+	 * in it ever heals one. See src/raid.ts.
+	 */
+	raid: { heal: boolean };
 	/** Absolute path of the project root. */
 	ROOT: string;
 }

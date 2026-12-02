@@ -1403,3 +1403,108 @@ hosted artifact and opening it from claude.ai renders it correctly and then
 reports "сервер не отвечает" on every field, because a page served from
 anywhere but this machine cannot reach the loopback port. The launcher has to
 be served locally; there is no hosted version of it.
+
+## Loot does survive a raid, and the raid-result endpoint had been answered all along
+
+The question was whether anything a player picks up in an offline raid gets
+back to the server. It does, and this server was already storing it.
+
+At the end of a raid `MainApplication` (`:2301`) does:
+
+    if (_localGameSaveResults && result.Succeed)
+        _backEnd.Session._E281(profile, result.Value0, () => _E013(...));
+
+`_E281` (`-.cs:69762`) is `POST /client/game/profile/save`, carrying
+`{"profile": {...}}` - the whole profile as the client has it when the raid
+ends. Right after it the client re-reads `/client/game/profile/list`, so
+whatever the server stores is what the player keeps. `_localGameSaveResults`
+is `SaveResuls` in client.config.json (misspelled in the DTO as well, `:1779`)
+and is on by default.
+
+Two things that were not obvious:
+
+**It fires on death too.** `LocalGame._E00B` builds
+`new Result<ExitStatus, TimeSpan>(status, elapsed)` with no error whether the
+player extracted, left through the menu, or was killed, so `result.Succeed` is
+true in all three cases. The save had already happened once in this project and
+nobody noticed, because nothing reported it - the logged body had the
+whole body sitting in it: 47 items, 250 000 roubles, `Experience: 260`.
+
+**Which is also how the character ended up stored dead.** The profile the
+client posts after a lost raid says so:
+
+    "IsAlive": false, "DestroyedParts": ["LeftLeg"],
+    "BodyPartsHealth": { "LeftLeg": { "CurrAndMaxValue": { "CurrentValue": 0 ... } } }
+
+Stored as sent, that is permanent. Nothing in the client ever heals a profile -
+`Player._E060` builds the health controller straight from `profile.Health` -
+and `IsAlive` gates damage entirely (`-.cs:43805`):
+
+    public void _E1B6(EBodyPart part, float damage, EDamageType type) {
+        if (IsAlive) { damage = Math.Abs(damage) * DamageCoeff; ApplyDamage(...); }
+    }
+
+so the character comes out both dead and unkillable, with a destroyed leg, for
+every raid after the first one they lose. The post-raid heal was the backend's
+job. `src/raid.ts` does it: alive, every part at its maximum, no destroyed
+limbs, no lingering effects, water and food back up. It runs after each save
+and again at startup, because a profile already stored dead would otherwise
+stay that way. `raid.heal` in config.json turns it off.
+
+No death penalty is applied. Real Tarkov takes everything outside the secure
+container; this build's client posts the inventory intact, so a death here
+costs nothing, and that is left alone deliberately - there is no economy to
+earn a stash back with.
+
+The server now also says what a raid did, which is the part that was missing:
+
+    raid over: items 47 -> 52 (+5), roubles +12400, xp +260
+    raid over: revived, restored LeftLeg, healed LeftLeg, water, food
+
+## Matchmaking cannot be emulated: the other side of it is a game server
+
+Leaving **Enable OFFLINE mode** unticked was worth chasing to the end, because
+the request was for the raid to start as though the server had matched the
+player into it. It cannot, and the reason is not a missing endpoint.
+
+The branch is in `MainApplication` (`:1490`):
+
+    if (_localGame) { routine = _E00E(location, side, randomWeather); }
+    else            { routine = _E00C(location, "...", groupId, matchingType, side); }
+
+Both paths load the same scene through `_E00F`. They differ only in the
+callback at the end of it: `_E012` (`:2294`) creates a `LocalGame`, while
+`_E011` (`:1544`) does
+
+    NetworkGame networkGame = NetworkGame._E000(...);
+    NetworkGameSession session = NetworkGameSession._E000(networkGame, id);
+    HostTopology topology = new HostTopology(_E443._E000(), 1);
+    session._E001(topology, ipAddress, port);
+
+a UNet connection to the address matchmaking hands back, guarded by
+`ActiveProfileStatus.status == EProfileStatus.Busy`. The thing at that address
+runs the raid: positions, hits, bots, loot, the lot. An HTTP server cannot
+stand in for it, and writing one means implementing this build's raid protocol
+from the client side up. That is a different project, not a missing route.
+
+Three smaller findings fell out of looking:
+
+- `/client/match/available` (`_E27A`, `-.cs:69621`) returns a plain `bool`, and
+  the client reads `result.Succeed && result.Value`. Answering `data: null`
+  left the player with nothing to read; this server now answers a definite
+  `false`, so the client's own "no matchmaking" screen comes up at once instead
+  of a wait that never ends.
+- The group endpoints (`_E00E`, `-.cs:69644`) POST, then poll
+  `/client/profile/status` until it reports `Busy` and reads `IpAddress` and
+  `Port` off it. So the server really did drive raid entry - straight into the
+  network game. Reporting `MatchWait` or `Busy` from `/client/profile/status`
+  skips the menu entirely and goes there, which is a good reason not to.
+- **The offline checkbox cannot be pre-ticked from the server, or from the
+  config.** `MatchmakerOfflineRaid` never reads `ApplicationConfig`: the three
+  toggles come up at whatever the prefab serialized, and its Next button writes
+  `_localGame` and `_botsEnabled` from `isOn` on every press, overwriting what
+  `applicationConfig.LocalGame` set at startup (`:1775`). The developer console
+  can set `_localGame` (`ShowConsole`, `:2426`) and the offline screen then
+  overwrites that too. Skipping the box means patching the assembly or the UI
+  scene; it is not reachable over the wire. The toggle does stay ticked for the
+  rest of the session once set, so it is one click per launch.

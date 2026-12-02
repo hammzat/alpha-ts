@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import cfg from './src/config.ts';
 import * as log from './src/log.ts';
+import * as raid from './src/raid.ts';
 import * as stash from './src/stash.ts';
 import * as data from './src/data.ts';
 import * as store from './src/profile.ts';
@@ -207,6 +208,10 @@ function main(): void {
 				: 'profile         : none - the client will create the character itself'
 		);
 		log.info(`profile file    : ${store.PROFILE_FILE}`);
+		// A profile saved at the end of a lost raid says so, and nothing in the
+		// client ever heals one - see src/raid.ts.
+		const mended = raid.healStored();
+		if (mended.length) log.info(`character       : ${mended.join(', ')}`);
 		log.info('waiting for the client ...');
 	});
 }

@@ -38,7 +38,7 @@ import * as stash from './stash.ts';
 import * as bots from './bots.ts';
 import * as client from './client.ts';
 import * as log from './log.ts';
-import type { HandlerResult, RequestContext, WebResponse } from './types.ts';
+import type { HandlerResult, Profile, RequestContext, WebResponse } from './types.ts';
 
 const PAGE = path.join(import.meta.dirname, '..', 'launcher', 'index.html');
 
@@ -59,6 +59,21 @@ function tail(file: string | null, lines: number): string[] {
 	} catch {
 		return [];
 	}
+}
+
+/**
+ * Whether the character came back from the last raid in one piece. The server
+ * mends them after a raid and again on the way up (src/raid.ts), so this
+ * should always read well - which is the point of showing it: if it ever does
+ * not, something is not reaching that code.
+ */
+function health(profile: Profile | null): { alive: boolean; hurt: string[] } | null {
+	const h = profile?.Health;
+	if (!h) return null;
+	const hurt = Object.entries(h.BodyPartsHealth ?? {})
+		.filter(([, g]) => (g.CurrAndMaxValue?.CurrentValue ?? 0) < (g.CurrAndMaxValue?.MaxValue ?? 0))
+		.map(([part]) => part);
+	return { alive: h.IsAlive !== false, hurt };
 }
 
 function state(): Record<string, unknown> {
@@ -91,7 +106,8 @@ function state(): Record<string, unknown> {
 					money,
 					stash: grid,
 					edition: edition ? { name: edition.name, label: edition.label } : null,
-					secure: box
+					secure: box,
+					health: health(profile)
 				}
 			: null,
 		editions: stash.available().map((e) => {

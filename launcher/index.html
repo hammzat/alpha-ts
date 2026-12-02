@@ -277,6 +277,17 @@ function render(s) {
 		? (s.client.running ? 'игра запущена' : s.client.path)
 		: 'укажите clientDir в config.json';
 
+	// After a raid the server mends the character (src/raid.ts), so this should
+	// always say в порядке. If it ever does not, the loot was saved but the
+	// healing was not - which is worth seeing rather than guessing at.
+	const health = (h) => !h
+		? '?'
+		: !h.alive
+			? '<strong>персонаж мёртв</strong> — npm run profile -- heal'
+			: h.hurt.length
+				? `ранен: ${h.hurt.join(', ')}`
+				: 'в порядке';
+
 	const c = s.character;
 	$('character').innerHTML = c
 		? [
@@ -286,7 +297,8 @@ function render(s) {
 				['Деньги', money(c.money)],
 				['Вещей', c.items],
 				['Тайник', c.stash ? `${c.stash.width}×${c.stash.height}${c.edition ? ` — ${c.edition.label}` : ''}` : '?'],
-				['Подсумок', c.secure ? `${c.secure.width}×${c.secure.height}` : 'нет']
+				['Подсумок', c.secure ? `${c.secure.width}×${c.secure.height}` : 'нет'],
+				['Здоровье', health(c.health)]
 			].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
 		: '<dt>нет персонажа</dt><dd>игра создаст его при первом входе</dd>';
 

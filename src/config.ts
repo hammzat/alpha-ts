@@ -30,6 +30,12 @@ const DEFAULTS = {
 	// decides what the waves look like once it is on. See src/bots.ts.
 	bots: { preset: 'light' },
 
+	// After a raid, put the character back on their feet. Off means a death is
+	// permanent: the client sends IsAlive false and a destroyed limb, nothing in
+	// it ever heals a profile, and IsAlive also gates damage - so the character
+	// ends up dead and unkillable at once. See src/raid.ts.
+	raid: { heal: true },
+
 	// Trader avatars / banners used to live on BSG's CDN. Those paths are long
 	// dead; the client tolerates the redirect, same as EmuTarkov did.
 	deadFileRedirect: 'http://prod.escapefromtarkov.com'
@@ -49,6 +55,7 @@ function load(): Config {
 		...user,
 		stash: { ...DEFAULTS.stash, ...(user.stash ?? {}) },
 		bots: { ...DEFAULTS.bots, ...(user.bots ?? {}) },
+		raid: { ...DEFAULTS.raid, ...(user.raid ?? {}) },
 		ROOT
 	};
 }

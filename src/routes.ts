@@ -11,6 +11,7 @@ import * as character from './character.ts';
 import * as traders from './traders.ts';
 import * as bots from './bots.ts';
 import * as launcher from './launcher.ts';
+import * as raid from './raid.ts';
 import * as envelope from './envelope.ts';
 import { ok } from './envelope.ts';
 import type {
@@ -189,69 +190,6 @@ function profileSelect() {
 	});
 }
 
-/**
- * The client posts this on its own schedule - roughly every twenty minutes,
- * and again after a raid. It is the only way anything that happened in a raid
- * (what was picked up, spent, or left behind) gets back to the server.
- *
- * The request shape was never recovered from the client, so rather than guess
- * at it this writes the body to logs/profile-save.json on every call and
- * copies across only the keys a profile is known to carry. Identity fields
- * (_id, aid, int_id) are deliberately not among them, and anything
- * unrecognised is left as it was.
- */
-const SAVED_KEYS = [
-	'Info',
-	'Customization',
-	'Health',
-	'Inventory',
-	'Skills',
-	'Stats',
-	'Encyclopedia',
-	'ConditionCounters',
-	'BackendCounters',
-	'Notes',
-	'Quests',
-	'TraderStandings'
-] as const;
-
-function profileSave(ctx: RequestContext) {
-	// Appended, one call per line, rather than overwritten: the shape is still
-	// unknown, and a later call must not erase the one that would explain it.
-	if (ctx.text) {
-		try {
-			fs.appendFileSync(
-				path.join(log.LOG_DIR, 'profile-save.log'),
-				`${new Date().toISOString()} ${ctx.text}
-`,
-				'utf8'
-			);
-		} catch (err) {
-			log.error(`could not record profile/save body: ${(err as Error).message}`);
-		}
-	}
-
-	const body = ctx.body;
-	const sent = [body?.profile, body?.data, body].find(
-		(candidate) => candidate && typeof candidate === 'object' && candidate.Inventory
-	) as Profile | undefined;
-
-	if (!sent) {
-		log.warn('profile/save: no profile in the body, nothing stored');
-		return ok(null);
-	}
-
-	const profile = store.profile();
-	const copied = SAVED_KEYS.filter((key) => Object.prototype.hasOwnProperty.call(sent, key));
-	// Opaque JSON blobs moved across wholesale; narrowing each key's type
-	// here would claim more about the client's payload than we know.
-	const target = profile as Record<string, unknown>;
-	for (const key of copied) target[key] = sent[key];
-	store.save();
-	log.info(`profile/save: stored ${copied.join(', ')}`);
-	return ok(null);
-}
-
 const exact: Record<string, (ctx: RequestContext) => HandlerResult> = {
 	'/': () =>
 		'Alpha Tarkov Server (alpha-ts) - backend emulator for Escape From Tarkov Alpha 0.1.0.1191',
@@ -301,7 +239,26 @@ const exact: Record<string, (ctx: RequestContext) => HandlerResult> = {
 	},
 	'/client/profile/status': profileStatus,
 	'/client/game/profile/items/moving': (ctx) => inventory.apply(ctx.body?.data),
-	'/client/game/profile/save': profileSave,
+	'/client/game/profile/save': (ctx) => raid.save(ctx),
+
+	// --- matchmaking --------------------------------------------------------
+	// Answered deliberately rather than left to fall through, because the answer
+	// is no and the client deserves to be told at once.
+	//
+	// Leaving the offline box unticked sends the player down `_E00C`, which ends
+	// in `MainApplication._E011` ->
+	//     NetworkGame._E000(...); NetworkGameSession._E001(topology, ip, port)
+	// - a UNet connection to a raid host at the address matchmaking hands back.
+	// That host is the one piece of this game no HTTP server can stand in for:
+	// it runs the raid itself. So `available` is false, the client shows its own
+	// "no matchmaking" screen, and the player is not left watching a spinner
+	// that will never finish. The offline raid is the real path; see
+	// docs/findings.md.
+	'/client/match/available': () => ok(false),
+	// Polled from the menu with {"location":"<id>"}; the response type was never
+	// recovered, so this says "nothing" rather than inventing a shape.
+	'/client/match/group/status': () => ok(null),
+	'/client/match/group/exit_from_menu': () => ok(null),
 
 	// --- alpha-ts's own control channel -------------------------------------
 	// Not part of the client's API. The server keeps the profile in memory and

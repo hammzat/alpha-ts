@@ -11,6 +11,7 @@ import cfg from '../src/config.ts';
 import * as data from '../src/data.ts';
 import * as stash from '../src/stash.ts';
 import * as bots from '../src/bots.ts';
+import * as raid from '../src/raid.ts';
 import type { Envelope, ItemTemplate } from '../src/types.ts';
 
 const HOST = cfg.host === '0.0.0.0' ? '127.0.0.1' : cfg.host;
@@ -426,6 +427,88 @@ async function main(): Promise<void> {
 		failed++;
 	} else {
 		console.log('ok    launcher reports state and refuses writes that are not from its page');
+		passed++;
+	}
+
+	// Matchmaking. Leaving the offline box unticked ends in
+	// NetworkGameSession._E001(topology, ip, port) - a UNet connection to a raid
+	// host this server cannot be. So the answer has to be a definite false
+	// rather than nothing: the client reads `result.Succeed && result.Value`,
+	// and an absent value leaves the player watching a screen instead of being
+	// told. See the comment in src/routes.ts.
+	const available = JSON.parse(
+		(await request('GET', '/client/match/available')).text
+	) as Envelope<unknown>;
+	if (available.data !== false) {
+		console.log(`FAIL  /client/match/available answered ${JSON.stringify(available.data)}; it must be false`);
+		failed++;
+	} else {
+		console.log('ok    matchmaking says no outright, so the client stops instead of waiting');
+		passed++;
+	}
+
+	// Coming back from a raid. The client posts the whole profile to
+	// /client/game/profile/save and then re-reads the list, so what this server
+	// stores is what the player keeps. On death that profile says IsAlive false
+	// with a destroyed limb, and nothing in the client ever heals one - so the
+	// server has to. src/raid.ts.
+	const dead = {
+		Health: {
+			IsAlive: false,
+			DestroyedParts: ['LeftLeg'],
+			EffectInfoList: [{ Type: 'Fracture' }],
+			BodyPartsHealth: {
+				Head: { CurrAndMaxValue: { CurrentValue: 100, MaxValue: 100 } },
+				LeftLeg: { CurrAndMaxValue: { CurrentValue: 0, MaxValue: 100 } }
+			},
+			HydrationLimitedValue: { CurrAndMaxValue: { CurrentValue: 12, MaxValue: 100 } },
+			EnergyLimitedValue: { CurrAndMaxValue: { CurrentValue: 40, MaxValue: 100 } }
+		}
+	} as unknown as Parameters<typeof raid.heal>[0];
+	const mended = raid.heal(dead);
+	const health = (dead as unknown as {
+		Health: {
+			IsAlive: boolean;
+			DestroyedParts: string[];
+			EffectInfoList: unknown[];
+			BodyPartsHealth: Record<string, { CurrAndMaxValue: { CurrentValue: number } }>;
+			HydrationLimitedValue: { CurrAndMaxValue: { CurrentValue: number } };
+		};
+	}).Health;
+	const unmended: string[] = [];
+	if (health.IsAlive !== true) unmended.push('still dead');
+	if (health.DestroyedParts.length) unmended.push('limb still destroyed');
+	if (health.EffectInfoList.length) unmended.push('effects still on');
+	if (health.BodyPartsHealth.LeftLeg!.CurrAndMaxValue.CurrentValue !== 100) unmended.push('leg not healed');
+	if (health.HydrationLimitedValue.CurrAndMaxValue.CurrentValue !== 100) unmended.push('still thirsty');
+	if (!mended.length) unmended.push('reported nothing to mend');
+	if (unmended.length) {
+		console.log(`FAIL  a profile stored dead was not put right: ${unmended.join(', ')}`);
+		failed++;
+	} else {
+		console.log('ok    a character who died comes back alive and whole');
+		passed++;
+	}
+
+	// And the loot itself: the save endpoint has to keep the inventory it is
+	// sent. Round-tripping the live profile through it changes nothing but
+	// proves the path - a save that dropped items would show up here as a
+	// smaller stash.
+	const beforeSave = JSON.parse(
+		(await request('GET', '/client/game/profile/list')).text
+	) as Envelope<Array<{ Inventory: { items: unknown[] } }>>;
+	const sending = structuredClone(beforeSave.data[0]);
+	const sentCount = sending.Inventory.items.length;
+	await request('POST', '/client/game/profile/save', { profile: sending });
+	const afterSave = JSON.parse(
+		(await request('GET', '/client/game/profile/list')).text
+	) as Envelope<Array<{ Inventory: { items: unknown[] } }>>;
+	const keptCount = afterSave.data[0].Inventory.items.length;
+	if (keptCount !== sentCount) {
+		console.log(`FAIL  profile/save was sent ${sentCount} items and gave back ${keptCount}`);
+		failed++;
+	} else {
+		console.log(`ok    profile/save keeps every one of the ${keptCount} items it is sent`);
 		passed++;
 	}
 

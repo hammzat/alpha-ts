@@ -34,6 +34,7 @@ import path from 'node:path';
 import cfg from '../src/config.ts';
 import { layMoney } from '../src/inventory.ts';
 import { LOOKS, SIDES, SIDE_NAMES, bundleRoot } from '../src/character.ts';
+import * as raid from '../src/raid.ts';
 import * as stash from '../src/stash.ts';
 import type { Inventory, ProfileDocument } from '../src/types.ts';
 
@@ -151,7 +152,10 @@ function moneyIn(inv: Inventory): number {
 
 function describe(doc: ProfileDocument, label: string): void {
 	const p = doc.data[0];
-	const side = Number(p.Info?.Side ?? 0);
+	// The client writes Side back as a name ("Bear"), the DTO numbers it
+	// (EPlayerSide: usec 1, bear 2, savage 4), and a profile can carry either.
+	const raw = p.Info?.Side;
+	const side = typeof raw === 'string' ? (SIDES[raw.toLowerCase()] ?? 0) : Number(raw ?? 0);
 	const custom = p.Customization as Record<string, { path?: string }> | undefined;
 	const model = String(custom?.Body?.path ?? '?')
 		.split('/')
@@ -173,6 +177,29 @@ function describe(doc: ProfileDocument, label: string): void {
 		`  stash      ${grid.width}x${grid.height}${edition ? ` - ${edition.label}` : ''}`
 	);
 	if (box) console.log(`  case       ${box.width}x${box.height} secure container`);
+	const health = p.Health as
+		| {
+				IsAlive?: boolean;
+				DestroyedParts?: string[];
+				BodyPartsHealth?: Record<string, { CurrAndMaxValue?: { CurrentValue?: number; MaxValue?: number } }>;
+			}
+		| undefined;
+	if (health) {
+		const parts = Object.entries(health.BodyPartsHealth ?? {});
+		const hurt = parts.filter(
+			([, g]) => (g.CurrAndMaxValue?.CurrentValue ?? 0) < (g.CurrAndMaxValue?.MaxValue ?? 0)
+		);
+		const state =
+			health.IsAlive === false
+				? 'DEAD - run: npm run profile -- heal'
+				: hurt.length
+					? `hurt: ${hurt.map(([part, g]) => `${part} ${g.CurrAndMaxValue?.CurrentValue}`).join(', ')}`
+					: 'alive and well';
+		console.log(`  health     ${state}`);
+		if (health.DestroyedParts?.length) {
+			console.log(`             destroyed: ${health.DestroyedParts.join(', ')}`);
+		}
+	}
 	console.log(`  id         ${p._id}`);
 }
 
@@ -335,6 +362,17 @@ async function main(): Promise<void> {
 				doc,
 				`now ${edition.label}: stash ${edition.width}x${edition.height}, secure container ${container ? `${container.width}x${container.height}` : 'unchanged'}`
 			);
+			break;
+		}
+
+		case 'heal': {
+			const doc = liveDoc();
+			const fixed = raid.heal(doc.data[0]!);
+			if (!fixed.length) {
+				console.log('nothing to mend - the character is alive and at full health');
+				break;
+			}
+			await commit(doc, fixed.join(', '));
 			break;
 		}
 
